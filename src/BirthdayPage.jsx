@@ -125,7 +125,7 @@ export default function BirthdayPage({ id }) {
             className={stage === 'blown' ? 'crowd cheer' : 'crowd'}
             style={{ left: p.x, top: p.y, animationDelay: `${i * 0.35}s` }}
           >
-            <Person shirt={p.shirt} seed={p.seed} size={p.size} arms={stage === 'blown' ? 'up' : p.arms} />
+            <Person seed={p.seed} size={p.size} arms={stage === 'blown' ? 'up' : p.arms} />
           </div>
         ))}
 
@@ -172,10 +172,10 @@ export default function BirthdayPage({ id }) {
           return (
             <div key={i} className={fromLeft ? 'hug from-left' : 'hug from-right'}>
               <div className="hugger">
-                <Person shirt={HUG_SHIRTS[i % HUG_SHIRTS.length]} seed={i + 7} size={520} arms="open" />
+                <Person seed={i + 7} size={460} arms="open" />
               </div>
-              <div className="hug-arm left" style={{ background: HUG_SHIRTS[i % HUG_SHIRTS.length] }} />
-              <div className="hug-arm right" style={{ background: HUG_SHIRTS[i % HUG_SHIRTS.length] }} />
+              <div className="hug-arm left" />
+              <div className="hug-arm right" />
               <div className="hug-caption">{h.fromName ? `${h.fromName} กอดคุณ` : 'เพื่อนร่วมงานกอดคุณ'}</div>
             </div>
           )

@@ -30,7 +30,7 @@ button { font: inherit; cursor: pointer; }
 .crowd.cheer { animation: cheer .6s ease-in-out infinite; }
 @keyframes idle { 50% { transform: translateY(-6px); } }
 @keyframes cheer { 50% { transform: translateY(-18px); } }
-.person-svg { display: block; overflow: visible; }
+.person-svg { display: block; overflow: visible; filter: drop-shadow(0 10px 18px rgba(60, 70, 80, .18)); }
 
 /* table from the head seat: wide near edge, narrow far edge */
 .table { position: absolute; left: -200px; right: -200px; bottom: -40px; height: 420px;
@@ -77,8 +77,10 @@ button { font: inherit; cursor: pointer; }
   100% { transform: translateX(-50%) scale(1.3); opacity: 0; }
 }
 .hug-arm { position: absolute; bottom: -60px; width: 760px; height: 140px; border-radius: 70px; opacity: 0;
-  animation: wrap 1.5s cubic-bezier(.4,.1,.3,1) forwards; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
-.hug-arm::after { content: ''; position: absolute; top: 18px; width: 104px; height: 104px; border-radius: 50%; background: #f1c9a5; }
+  animation: wrap 1.5s cubic-bezier(.4,.1,.3,1) forwards; box-shadow: 0 16px 36px rgba(0,0,0,.14);
+  background: linear-gradient(#ffffff 0%, #f2f4f6 45%, #c3c8ce 100%); }
+.hug-arm::after { content: ''; position: absolute; top: 14px; width: 112px; height: 112px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #e9ecef 55%, #b9bec4); box-shadow: 0 8px 18px rgba(0,0,0,.12); }
 .hug-arm.left { left: -760px; --dir: 1; --rot: -24deg; transform-origin: left center; }
 .hug-arm.left::after { right: -30px; }
 .hug-arm.right { right: -760px; --dir: -1; --rot: 24deg; transform-origin: right center; }

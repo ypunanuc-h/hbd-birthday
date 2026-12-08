@@ -1,46 +1,73 @@
-// A flat, friendly person drawn in SVG (upper body). No image assets needed.
-const SKIN = ['#f6d5b8', '#e8b98f', '#c98e64', '#f1c9a5']
-const HAIR = ['#3b2f2f', '#5a3e2b', '#1f1b1b', '#8a5a3b', '#2e2a3a']
+import { useId } from 'react'
 
-export default function Person({ shirt = '#9ad1d4', seed = 0, arms = 'down', size = 260 }) {
-  const skin = SKIN[seed % SKIN.length]
-  const hair = HAIR[(seed * 3) % HAIR.length]
-  const longHair = seed % 2 === 1
+// Glossy white, faceless figure (clay-render look), drawn in SVG with soft
+// gradients so it stays crisp at any size and needs no image files.
+// arms: 'down' | 'up' (cheering) | 'open' (coming in for a hug)
+
+function Limb({ d, w, fill }) {
   return (
-    <svg width={size} height={size * 1.25} viewBox="0 0 200 250" className="person-svg">
-      {/* arms */}
-      {arms === 'up' ? (
-        <>
-          <path d="M52 150 Q20 110 30 70" stroke={shirt} strokeWidth="22" strokeLinecap="round" fill="none" />
-          <path d="M148 150 Q180 110 170 70" stroke={shirt} strokeWidth="22" strokeLinecap="round" fill="none" />
-          <circle cx="30" cy="66" r="12" fill={skin} />
-          <circle cx="170" cy="66" r="12" fill={skin} />
-        </>
-      ) : arms === 'open' ? (
-        <>
-          <path d="M50 150 Q5 160 0 200" stroke={shirt} strokeWidth="24" strokeLinecap="round" fill="none" />
-          <path d="M150 150 Q195 160 200 200" stroke={shirt} strokeWidth="24" strokeLinecap="round" fill="none" />
-        </>
-      ) : (
-        <>
-          <path d="M50 150 Q38 190 44 235" stroke={shirt} strokeWidth="22" strokeLinecap="round" fill="none" />
-          <path d="M150 150 Q162 190 156 235" stroke={shirt} strokeWidth="22" strokeLinecap="round" fill="none" />
-        </>
-      )}
-      {/* body */}
-      <path d="M45 250 Q45 140 100 135 Q155 140 155 250 Z" fill={shirt} />
-      <path d="M85 136 L100 160 L115 136" fill="#ffffff" opacity="0.7" />
-      {/* neck + head */}
-      <rect x="90" y="110" width="20" height="30" rx="8" fill={skin} />
-      {longHair && <path d="M58 70 Q56 140 74 135 L126 135 Q144 140 142 70 Z" fill={hair} />}
-      <circle cx="100" cy="78" r="42" fill={skin} />
-      <path d="M58 76 Q60 30 100 32 Q140 30 142 76 Q128 52 100 54 Q72 52 58 76 Z" fill={hair} />
-      {/* face */}
-      <circle cx="85" cy="82" r="4" fill="#2d2d2d" />
-      <circle cx="115" cy="82" r="4" fill="#2d2d2d" />
-      <path d="M86 98 Q100 110 114 98" stroke="#2d2d2d" strokeWidth="4" strokeLinecap="round" fill="none" />
-      <circle cx="76" cy="96" r="6" fill="#ff9aa2" opacity="0.5" />
-      <circle cx="124" cy="96" r="6" fill="#ff9aa2" opacity="0.5" />
+    <>
+      <path d={d} stroke="#00000014" strokeWidth={w + 4} strokeLinecap="round" fill="none" transform="translate(2 4)" />
+      <path d={d} stroke={fill} strokeWidth={w} strokeLinecap="round" fill="none" />
+    </>
+  )
+}
+
+export default function Person({ seed = 0, arms = 'down', size = 260 }) {
+  const id = useId().replace(/:/g, '')
+  const body = `url(#body-${id})`
+  const limb = `url(#limb-${id})`
+  const tilt = ((seed % 5) - 2) * 2 // small head tilt so the crowd looks less cloned
+
+  const armPaths = {
+    down: ['M62 128 Q46 170 50 214', 'M138 128 Q154 170 150 214'],
+    up: ['M62 126 Q34 96 40 52', 'M138 126 Q166 96 160 52'],
+    open: ['M62 128 Q20 140 8 186', 'M138 128 Q180 140 192 186'],
+  }[arms]
+
+  return (
+    <svg width={size} height={size * 1.4} viewBox="0 0 200 280" className="person-svg">
+      <defs>
+        <radialGradient id={`head-${id}`} cx="38%" cy="32%" r="70%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#eceef0" />
+          <stop offset="100%" stopColor="#b9bec4" />
+        </radialGradient>
+        <linearGradient id={`body-${id}`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stopColor="#c3c8ce" />
+          <stop offset="30%" stopColor="#f7f8f9" />
+          <stop offset="55%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#bfc4ca" />
+        </linearGradient>
+        <linearGradient id={`limb-${id}`} x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#c9ced3" />
+        </linearGradient>
+      </defs>
+
+      {/* soft floor shadow */}
+      <ellipse cx="100" cy="274" rx="56" ry="6" fill="#00000018" />
+
+      {/* legs */}
+      <Limb d="M84 190 L82 262" w={30} fill={limb} />
+      <Limb d="M116 190 L118 262" w={30} fill={limb} />
+
+      {/* arms behind torso when hanging down */}
+      {arms === 'down' && armPaths.map((d, i) => <Limb key={i} d={d} w={24} fill={limb} />)}
+
+      {/* torso */}
+      <path d="M58 132 Q56 112 78 106 L122 106 Q144 112 142 132 L136 200 Q100 214 64 200 Z" fill="#00000012" transform="translate(3 5)" />
+      <path d="M58 132 Q56 112 78 106 L122 106 Q144 112 142 132 L136 200 Q100 214 64 200 Z" fill={body} />
+      <path d="M80 116 Q92 112 100 113" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" opacity="0.9" fill="none" />
+
+      {arms !== 'down' && armPaths.map((d, i) => <Limb key={i} d={d} w={24} fill={limb} />)}
+
+      {/* head */}
+      <g transform={`rotate(${tilt} 100 64)`}>
+        <circle cx="102" cy="66" r="40" fill="#00000014" />
+        <circle cx="100" cy="62" r="40" fill={`url(#head-${id})`} />
+        <ellipse cx="86" cy="46" rx="11" ry="7" fill="#ffffff" opacity="0.95" transform="rotate(-25 86 46)" />
+      </g>
     </svg>
   )
 }
