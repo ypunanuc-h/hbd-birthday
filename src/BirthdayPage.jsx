@@ -4,28 +4,42 @@ import { toPng } from 'html-to-image'
 import Stage from './Stage.jsx'
 import Person from './Person.jsx'
 import Cake from './Cake.jsx'
+import HugPair from './HugPair.jsx'
+import { RoomBack, TableTop, Ambient } from './Room.jsx'
 import { getBirthday, getReactions, summarize } from './data.js'
 
 const SONG_SECONDS = 30
 const TICKET_DELAY_MS = 4500
-const HUG_SCENE_MS = 3200
+const HUG_SCENE_MS = 3600
 const CONFETTI_BURSTS = [0, 1, 3, 6]
 
-// Colleagues standing on the far side of the table, facing the birthday person.
+// Colleagues filling the room around the round table, facing BDG (the viewer
+// sits at the near edge). Listed back to front, so nearer people overlap the
+// ones behind them. Far people are smaller.
 const CROWD = [
-  { x: 130, y: 250, size: 230, shirt: '#b5d8f7', seed: 1 },
-  { x: 360, y: 205, size: 250, shirt: '#ffcfa3', seed: 2 },
-  { x: 610, y: 175, size: 260, shirt: '#c8e6c9', seed: 3, arms: 'up' },
-  { x: 990, y: 180, size: 260, shirt: '#f8bbd0', seed: 4 },
-  { x: 1240, y: 210, size: 250, shirt: '#d1c4e9', seed: 5, arms: 'up' },
-  { x: 1460, y: 255, size: 230, shirt: '#fff59d', seed: 6 },
+  // far row along the wall: mostly heads and shoulders peeking over the others
+  { x: 170, y: 318, size: 168, seed: 11 },
+  { x: 410, y: 300, size: 164, seed: 12, arms: 'up' },
+  { x: 640, y: 290, size: 160, seed: 13 },
+  { x: 800, y: 292, size: 160, seed: 14 },
+  { x: 960, y: 300, size: 164, seed: 15, arms: 'up' },
+  // back row, just behind the table
+  { x: 300, y: 392, size: 206, seed: 2 },
+  { x: 500, y: 360, size: 206, seed: 3, arms: 'up' },
+  { x: 880, y: 360, size: 206, seed: 4 },
+  { x: 1070, y: 392, size: 206, seed: 5 },
+  // left side of the table, closer and larger, overlapping in a little group
+  { x: 60, y: 316, size: 236, seed: 1, arms: 'up' },
+  { x: -60, y: 370, size: 270, seed: 6 },
+  { x: 150, y: 400, size: 250, seed: 7 },
 ]
-const GARLAND = ['#90caf9', '#f48fb1', '#ffcc80', '#a5d6a7', '#ce93d8', '#80deea', '#ffab91', '#bcaaa4']
 
-// Friends who sent a hug wait in a small group on the left of the table.
+// Friends who sent a hug queue beside the table on the right, the line
+// stepping back towards the wall. Spot 0 is the front of the queue.
 const QUEUE_SPOTS = [
-  { x: 20, y: 470 }, { x: 150, y: 500 }, { x: 70, y: 560 }, { x: 200, y: 590 },
-  { x: -10, y: 620 }, { x: 120, y: 650 }, { x: 240, y: 680 }, { x: 40, y: 700 },
+  { x: 1290, y: 372, size: 236 }, { x: 1392, y: 350, size: 222 }, { x: 1326, y: 328, size: 208 },
+  { x: 1432, y: 316, size: 198 }, { x: 1356, y: 298, size: 188 }, { x: 1452, y: 288, size: 180 },
+  { x: 1384, y: 274, size: 172 }, { x: 1468, y: 266, size: 166 },
 ]
 
 export default function BirthdayPage({ id }) {
@@ -79,7 +93,7 @@ export default function BirthdayPage({ id }) {
     setTimeout(() => setShowTicket(true), TICKET_DELAY_MS)
   }
 
-  // Click a waiting friend: cut to a third-person view of the hug, then back.
+  // Click the front of the queue: the hug plays out in the room, seen from the side.
   const hug = (i) => {
     if (hugging !== null) return
     setHugging(i)
@@ -88,6 +102,9 @@ export default function BirthdayPage({ id }) {
       setHugged((h) => [...h, i])
     }, HUG_SCENE_MS)
   }
+
+  // friends still waiting, in queue order
+  const queue = summary.huggers.map((_, i) => i).filter((i) => !hugged.includes(i) && hugging !== i)
 
   const saveImage = async () => {
     if (!stageRef.current) return
@@ -109,37 +126,22 @@ export default function BirthdayPage({ id }) {
       <audio ref={audioRef} src="/music/hbd.mp3" preload="auto" />
 
       <Stage stageRef={stageRef}>
-        {/* Wall + window onto a green field */}
-        <div className="wall" />
-        <div className="window">
-          <div className="sky" />
-          <div className="hill hill-back" />
-          <div className="hill hill-front" />
-        </div>
-        <div className="garland">
-          {Array.from({ length: 14 }).map((_, i) => (
-            <span key={i} style={{ background: GARLAND[i % GARLAND.length] }} />
-          ))}
-        </div>
-        <div className="sparkles">
-          {Array.from({ length: 24 }).map((_, i) => (
-            <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 70}%`, animationDelay: `${(i % 7) * 0.6}s` }} />
-          ))}
-        </div>
+        <RoomBack />
 
         {/* Colleagues on the far side */}
         {CROWD.map((p, i) => (
           <div
             key={i}
-            className={stage === 'blown' ? 'crowd cheer' : 'crowd'}
+            className={(stage === 'blown' ? 'crowd cheer' : 'crowd') + (p.size < 180 ? ' far' : '')}
             style={{ left: p.x, top: p.y, animationDelay: `${i * 0.35}s` }}
           >
             <Person seed={p.seed} size={p.size} arms={stage === 'blown' ? 'up' : p.arms} />
           </div>
         ))}
 
-        {/* Table seen from the head seat */}
-        <div className="table" />
+        {/* Round walnut table seen from BDG's seat */}
+        <TableTop />
+        <Ambient dim={hugging !== null} />
 
         {(stage === 'letter' || stage === 'card') && (
           <button
@@ -174,72 +176,47 @@ export default function BirthdayPage({ id }) {
           disabled={stage !== 'scene'}
         />}
 
-        {/* Friends who sent a hug, waiting on the left of the table */}
-        {summary.huggers.map((h, i) =>
-          hugged.includes(i) || hugging === i ? null : (
+        {/* Friends who sent a hug, queuing beside the table (front of the queue is clickable) */}
+        {queue
+          .map((i, pos) => ({ i, pos, h: summary.huggers[i], spot: QUEUE_SPOTS[pos] }))
+          .reverse()
+          .map(({ i, pos, h, spot }) => (
             <button
               key={i}
-              className={stage === 'blown' ? 'waiting ready' : 'waiting'}
-              style={{ left: QUEUE_SPOTS[i].x, top: QUEUE_SPOTS[i].y, animationDelay: `${i * 0.3}s` }}
+              className={stage === 'blown' && pos === 0 ? 'waiting ready' : 'waiting'}
+              style={{ left: spot.x, top: spot.y, animationDelay: `${pos * 0.3}s` }}
               onClick={() => hug(i)}
-              disabled={stage !== 'blown' || hugging !== null}
+              disabled={stage !== 'blown' || hugging !== null || pos !== 0}
               aria-label={`รับกอดจาก ${h.fromName || 'เพื่อนร่วมงาน'}`}
             >
-              {stage === 'blown' && <span className="waiting-heart">❤️</span>}
-              <Person seed={i + 7} size={150} arms="open" />
-              {h.fromName && <span className="waiting-name">{h.fromName}</span>}
+              {stage === 'blown' && pos === 0 && <span className="waiting-heart">❤️</span>}
+              <Person seed={i + 7} size={spot.size} arms={pos === 0 ? 'open' : 'down'} />
+              {pos === 0 && hugging === null && <span className="waiting-name">{h.fromName || 'เพื่อนร่วมงาน'}</span>}
             </button>
-          ),
-        )}
+          ))}
 
-        {/* Third-person hug scene: we see ourselves from behind, hugging the friend */}
+        {/* The hug happens right here in the room, seen from the side */}
         {hugging !== null && (
-          <div className="hug-scene">
-            <div className="wall" />
-            <div className="window small">
-              <div className="sky" />
-              <div className="hill hill-back" />
-              <div className="hill hill-front" />
-            </div>
-            <div className="round-table">
-              <div className="mini-cake" style={{ background: `color-mix(in srgb, ${birthday.favoriteColor} 45%, white)` }} />
-            </div>
+          <>
             <div className="hug-pair">
-              <div className="friend-figure"><Person seed={hugging + 7} size={320} arms="none" /></div>
-              <div className="me-figure">
-                <Person seed={0} size={360} arms="embrace" hat={birthday.favoriteColor} />
-                <span className="me-label">คุณ</span>
-              </div>
-              {/* the friend's hands wrapping round our back */}
-              <svg className="friend-hands" width="600" height="640" viewBox="0 0 600 640">
-                <defs>
-                  <linearGradient id="hands-grad" x1="0" x2="1" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="100%" stopColor="#c9ced3" />
-                  </linearGradient>
-                </defs>
-                {['M186 372 Q196 420 246 426', 'M354 366 Q348 414 300 424'].map((d) => (
-                  <g key={d}>
-                    <path d={d} stroke="#00000016" strokeWidth="42" strokeLinecap="round" fill="none" transform="translate(3 6)" />
-                    <path d={d} stroke="url(#hands-grad)" strokeWidth="38" strokeLinecap="round" fill="none" />
-                  </g>
-                ))}
-              </svg>
+              <HugPair hat={birthday.favoriteColor} size={380} />
+              <span className="hug-tag friend">{summary.huggers[hugging].fromName || 'เพื่อนร่วมงาน'}</span>
+              <span className="hug-tag me">คุณ</span>
             </div>
             <div className="hearts">
               {Array.from({ length: 9 }).map((_, k) => (
-                <span key={k} style={{ left: `${44 + ((k * 7) % 14)}%`, animationDelay: `${0.4 + k * 0.22}s` }}>❤️</span>
+                <span key={k} style={{ left: 1260 + ((k * 53) % 220), animationDelay: `${0.5 + k * 0.24}s` }}>❤️</span>
               ))}
             </div>
             <div className="heart-toast">
               <span className="toast-heart">💖</span>
               {summary.huggers[hugging].fromName || 'เพื่อนร่วมงาน'} ส่งหัวใจให้คุณ
             </div>
-          </div>
+          </>
         )}
 
-        {stage === 'blown' && hugging === null && !showTicket && summary.huggers.length > hugged.length && (
-          <div className="hint no-capture">คลิกที่เพื่อนทางซ้ายเพื่อรับกอด</div>
+        {stage === 'blown' && hugging === null && !showTicket && queue.length > 0 && (
+          <div className="hint no-capture">คลิกที่เพื่อนคนแรกในคิวข้างโต๊ะเพื่อรับกอด</div>
         )}
         {stage === 'blown' && summary.extraHuggers > 0 && hugging === null && showTicket && (
           <div className="hint">อีก {summary.extraHuggers} คนส่งกอดมาให้</div>

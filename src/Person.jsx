@@ -36,18 +36,18 @@ export default function Person({ seed = 0, arms = 'down', size = 260, hat = null
       <defs>
         <radialGradient id={`head-${id}`} cx="38%" cy="32%" r="70%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="55%" stopColor="#eceef0" />
-          <stop offset="100%" stopColor="#b9bec4" />
+          <stop offset="55%" stopColor="#f1e9df" />
+          <stop offset="100%" stopColor="#c7b7a5" />
         </radialGradient>
         <linearGradient id={`body-${id}`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0%" stopColor="#c3c8ce" />
-          <stop offset="30%" stopColor="#f7f8f9" />
+          <stop offset="0%" stopColor="#cdbfae" />
+          <stop offset="30%" stopColor="#fbf6ef" />
           <stop offset="55%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#bfc4ca" />
+          <stop offset="100%" stopColor="#c8b8a6" />
         </linearGradient>
         <linearGradient id={`limb-${id}`} x1="0" x2="1" y1="0" y2="1">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#c9ced3" />
+          <stop offset="100%" stopColor="#d6c8b7" />
         </linearGradient>
       </defs>
 
