@@ -22,7 +22,7 @@ npm run dev
 ## Notes
 
 - The scene is plain HTML/CSS/SVG on a 1600x900 stage (`src/Stage.jsx`), scaled to
-  the window. People are SVG drawings in `src/Person.jsx`; no image assets needed.
+  the window. People are glossy white faceless figures drawn in SVG (`src/Person.jsx`); no image assets needed.
 - Song: put a royalty-free Happy Birthday file at `public/music/hbd.mp3` (not included).
   It starts muted and stops after 30 seconds.
 - Scene rules (cake layer cap, max huggers) are in `RULES` in `src/data.js`.
