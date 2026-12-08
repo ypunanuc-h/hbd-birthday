@@ -65,35 +65,46 @@ button { font: inherit; cursor: pointer; }
 .candle-flag { margin-bottom: 10px; color: #fff; font-weight: 600; font-size: 30px; padding: 4px 22px;
   border-radius: 999px; text-shadow: 0 1px 3px rgba(0,0,0,.25); box-shadow: 0 6px 16px rgba(0,0,0,.12); white-space: nowrap; }
 
-/* POV hug */
-.hug { position: absolute; inset: 0; pointer-events: none; }
-.hugger { position: absolute; left: 50%; bottom: -260px; animation: hugIn 1.5s cubic-bezier(.3,.7,.3,1) forwards; will-change: transform; }
-.from-left .hugger { --from: -900px; }
-.from-right .hugger { --from: 900px; }
-@keyframes hugIn {
-  0% { transform: translateX(calc(-50% + var(--from))) scale(.5); opacity: 0; }
-  35% { transform: translateX(-50%) scale(1); opacity: 1; }
-  75% { transform: translateX(-50%) scale(1.25); opacity: 1; }
-  100% { transform: translateX(-50%) scale(1.3); opacity: 0; }
-}
-.hug-arm { position: absolute; bottom: -60px; width: 760px; height: 140px; border-radius: 70px; opacity: 0;
-  animation: wrap 1.5s cubic-bezier(.4,.1,.3,1) forwards; box-shadow: 0 16px 36px rgba(0,0,0,.14);
-  background: linear-gradient(#ffffff 0%, #f2f4f6 45%, #c3c8ce 100%); }
-.hug-arm::after { content: ''; position: absolute; top: 14px; width: 112px; height: 112px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, #e9ecef 55%, #b9bec4); box-shadow: 0 8px 18px rgba(0,0,0,.12); }
-.hug-arm.left { left: -760px; --dir: 1; --rot: -24deg; transform-origin: left center; }
-.hug-arm.left::after { right: -30px; }
-.hug-arm.right { right: -760px; --dir: -1; --rot: 24deg; transform-origin: right center; }
-.hug-arm.right::after { left: -30px; }
-@keyframes wrap {
-  0%, 25% { opacity: 0; transform: translateX(0) rotate(var(--rot)); }
-  50%, 78% { opacity: 1; transform: translateX(calc(var(--dir) * 600px)) translateY(-150px) rotate(var(--rot)); }
-  100% { opacity: 0; transform: translateX(calc(var(--dir) * 420px)) translateY(-80px) rotate(var(--rot)); }
-}
-.hug-caption { position: absolute; left: 50%; top: 120px; transform: translateX(-50%); font-size: 38px; font-weight: 600;
-  background: rgba(255,255,255,.92); padding: 10px 30px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.1);
-  animation: caption 1.5s ease forwards; white-space: nowrap; }
-@keyframes caption { 0%, 25% { opacity: 0; transform: translate(-50%, 20px); } 40%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+/* friends waiting to hug, left of the table */
+.waiting { position: absolute; border: none; background: none; padding: 0; z-index: 2;
+  animation: idle 2.6s ease-in-out infinite; transition: transform .2s ease; }
+.waiting:disabled { cursor: default; }
+.waiting.ready:hover { transform: scale(1.08); }
+.waiting-heart { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); font-size: 30px;
+  animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: translateX(-50%) scale(1.25); } }
+.waiting-name { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); background: #fff;
+  padding: 2px 12px; border-radius: 999px; font-size: 18px; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,.1); }
+
+/* third-person hug scene */
+.hug-scene { position: absolute; inset: 0; z-index: 4; overflow: hidden; animation: sceneIn 3.2s ease forwards; }
+@keyframes sceneIn { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.window.small { left: 420px; right: 420px; top: 60px; height: 380px; }
+.round-table { position: absolute; left: 980px; top: 560px; width: 520px; height: 150px; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #ffffff, #efe8dc); box-shadow: 0 30px 40px rgba(0,0,0,.12); }
+.round-table::after { content: ''; position: absolute; left: 250px; top: 120px; width: 22px; height: 220px; background: #e2d8c8; z-index: -1; }
+.mini-cake { position: absolute; left: 200px; top: -40px; width: 120px; height: 70px; border-radius: 16px 16px 10px 10px;
+  box-shadow: 0 -10px 0 #ffffffcc inset; }
+.hug-pair { position: absolute; left: 50%; bottom: -60px; transform: translateX(-50%); width: 600px; height: 640px;
+  animation: hugSway 3.2s ease-in-out forwards; }
+@keyframes hugSway { 0% { transform: translateX(-50%) scale(.92); } 40% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+  70% { transform: translateX(-50%) scale(1) rotate(2deg); } 100% { transform: translateX(-50%) scale(1); } }
+.friend-figure { position: absolute; left: 210px; top: 10px; filter: brightness(.96); }
+.me-figure { position: absolute; left: 90px; top: 140px; }
+.friend-hands { position: absolute; left: 0; top: 0; pointer-events: none; }
+.me-label { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); background: rgba(255,255,255,.9);
+  padding: 2px 14px; border-radius: 999px; font-size: 20px; }
+.hearts span { position: absolute; bottom: 300px; font-size: 44px; opacity: 0; animation: floatHeart 1.8s ease-out forwards; }
+@keyframes floatHeart { 0% { opacity: 0; transform: translateY(0) scale(.5); } 20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-320px) scale(1.2) rotate(12deg); } }
+.heart-toast { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
+  background: #fff0f5; color: #c2185b; border: 3px solid #ffc1d9; padding: 14px 34px; border-radius: 999px;
+  font-size: 34px; font-weight: 600; box-shadow: 0 14px 34px rgba(194,24,91,.18); white-space: nowrap;
+  animation: toast 3.2s cubic-bezier(.2,.9,.3,1.3) forwards; }
+.toast-heart { font-size: 40px; animation: pulse2 .7s ease-in-out infinite; }
+@keyframes pulse2 { 50% { transform: scale(1.25); } }
+@keyframes toast { 0%, 10% { opacity: 0; transform: translate(-50%, -30px) scale(.8); } 22%, 85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -10px); } }
 
 .hint { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 22px;
   background: rgba(255,255,255,.9); padding: 10px 24px; border-radius: 999px; box-shadow: 0 6px 16px rgba(0,0,0,.08); }

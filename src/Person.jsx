@@ -2,7 +2,9 @@ import { useId } from 'react'
 
 // Glossy white, faceless figure (clay-render look), drawn in SVG with soft
 // gradients so it stays crisp at any size and needs no image files.
-// arms: 'down' | 'up' (cheering) | 'open' (coming in for a hug)
+// arms: 'down' | 'up' (cheering) | 'open' (ready to hug) | 'hug' (wrapping round someone)
+//       | 'embrace' (seen from behind, hugging) | 'none' (arms drawn elsewhere)
+// hat: optional party-hat color, used to mark the birthday person
 
 function Limb({ d, w, fill }) {
   return (
@@ -13,7 +15,7 @@ function Limb({ d, w, fill }) {
   )
 }
 
-export default function Person({ seed = 0, arms = 'down', size = 260 }) {
+export default function Person({ seed = 0, arms = 'down', size = 260, hat = null }) {
   const id = useId().replace(/:/g, '')
   const body = `url(#body-${id})`
   const limb = `url(#limb-${id})`
@@ -23,10 +25,14 @@ export default function Person({ seed = 0, arms = 'down', size = 260 }) {
     down: ['M62 128 Q46 170 50 214', 'M138 128 Q154 170 150 214'],
     up: ['M62 126 Q34 96 40 52', 'M138 126 Q166 96 160 52'],
     open: ['M62 128 Q20 140 8 186', 'M138 128 Q180 140 192 186'],
+    hug: ['M62 128 Q22 118 18 84', 'M138 128 Q178 118 182 84'],
+    // seen from behind, hugging someone a little to the right: one arm over their shoulder
+    embrace: ['M62 128 Q30 114 60 94', 'M138 128 Q182 104 174 44'],
+    none: [],
   }[arms]
 
   return (
-    <svg width={size} height={size * 1.4} viewBox="0 0 200 280" className="person-svg">
+    <svg width={size} height={size * 1.4} viewBox="0 0 200 280" className="person-svg" style={{ overflow: 'visible' }}>
       <defs>
         <radialGradient id={`head-${id}`} cx="38%" cy="32%" r="70%">
           <stop offset="0%" stopColor="#ffffff" />
@@ -67,6 +73,13 @@ export default function Person({ seed = 0, arms = 'down', size = 260 }) {
         <circle cx="102" cy="66" r="40" fill="#00000014" />
         <circle cx="100" cy="62" r="40" fill={`url(#head-${id})`} />
         <ellipse cx="86" cy="46" rx="11" ry="7" fill="#ffffff" opacity="0.95" transform="rotate(-25 86 46)" />
+        {hat && (
+          <g>
+            <path d="M78 30 L100 -18 L122 30 Z" fill={hat} />
+            <path d="M84 18 L116 18" stroke="#ffffff" strokeWidth="4" opacity="0.8" />
+            <circle cx="100" cy="-20" r="7" fill="#ffffff" />
+          </g>
+        )}
       </g>
     </svg>
   )
