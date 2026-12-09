@@ -1,55 +1,64 @@
 import { useEffect, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
-import { toPng } from 'html-to-image'
-import Stage from './Stage.jsx'
+import Stage, { usePortrait } from './Stage.jsx'
 import Person from './Person.jsx'
 import Cake from './Cake.jsx'
-import HugPair from './HugPair.jsx'
+import HugPair, { HugIcon } from './HugPair.jsx'
+import FitwheyFinale from './FitwheyFinale.jsx'
 import { RoomBack, TableTop, Ambient } from './Room.jsx'
 import { getBirthday, getReactions, summarize } from './data.js'
 
+const fmtWhen = (d) =>
+  d.toLocaleString('th-TH', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' น.'
+
 const SONG_SECONDS = 30
-const TICKET_DELAY_MS = 4500
 const HUG_SCENE_MS = 3600
 const CONFETTI_BURSTS = [0, 1, 3, 6]
 
-// Colleagues filling the room around the round table, facing BDG (the viewer
-// sits at the near edge). Listed back to front, so nearer people overlap the
-// ones behind them. Far people are smaller.
+// Colleagues packed close together around the round table, facing BDG (the
+// viewer sits at the near edge). Listed back to front, so nearer people
+// overlap the ones behind them. Far people are smaller; many wear party hats.
+const HATS = ['#f6b8c8', '#a9d8e8', '#fbd78b', '#c9b6e8', '#9fd6b0']
 const CROWD = [
-  // far row along the wall: mostly heads and shoulders peeking over the others
-  { x: 170, y: 318, size: 168, seed: 11 },
-  { x: 410, y: 300, size: 164, seed: 12, arms: 'up' },
-  { x: 640, y: 290, size: 160, seed: 13 },
-  { x: 800, y: 292, size: 160, seed: 14 },
-  { x: 960, y: 300, size: 164, seed: 15, arms: 'up' },
-  // back row, just behind the table
-  { x: 300, y: 392, size: 206, seed: 2 },
-  { x: 500, y: 360, size: 206, seed: 3, arms: 'up' },
-  { x: 880, y: 360, size: 206, seed: 4 },
-  { x: 1070, y: 392, size: 206, seed: 5 },
-  // left side of the table, closer and larger, overlapping in a little group
-  { x: 60, y: 316, size: 236, seed: 1, arms: 'up' },
-  { x: -60, y: 370, size: 270, seed: 6 },
-  { x: 150, y: 400, size: 250, seed: 7 },
+  // far row: heads and shoulders peeking over the others
+  { x: 250, y: 300, size: 180, seed: 11, hat: HATS[1] },
+  { x: 390, y: 286, size: 180, seed: 12, arms: 'up' },
+  { x: 530, y: 278, size: 180, seed: 13, hat: HATS[2] },
+  { x: 670, y: 272, size: 180, seed: 14 },
+  { x: 810, y: 272, size: 180, seed: 15, hat: HATS[0] },
+  { x: 950, y: 278, size: 180, seed: 16, arms: 'up' },
+  { x: 1080, y: 290, size: 180, seed: 17, hat: HATS[3] },
+  // back row, right at the table edge
+  { x: 190, y: 410, size: 228, seed: 2, hat: HATS[0] },
+  { x: 340, y: 372, size: 228, seed: 3, arms: 'up' },
+  { x: 500, y: 350, size: 228, seed: 4, hat: HATS[4] },
+  { x: 880, y: 350, size: 228, seed: 5, arms: 'up', hat: HATS[2] },
+  { x: 1040, y: 372, size: 228, seed: 8 },
+  // left side of the table, close and large
+  { x: -70, y: 340, size: 300, seed: 1, arms: 'up', hat: HATS[1] },
+  { x: 70, y: 410, size: 280, seed: 6, hat: HATS[3] },
 ]
 
-// Friends who sent a hug queue beside the table on the right, the line
-// stepping back towards the wall. Spot 0 is the front of the queue.
+// Friends who sent a hug stand close together on the right side of the table.
+// Each has a hug icon over their head until BDG hugs them; after the hug they
+// stay in the room, just without the icon. Spot 0 is the nearest.
 const QUEUE_SPOTS = [
-  { x: 1290, y: 372, size: 236 }, { x: 1392, y: 350, size: 222 }, { x: 1326, y: 328, size: 208 },
-  { x: 1432, y: 316, size: 198 }, { x: 1356, y: 298, size: 188 }, { x: 1452, y: 288, size: 180 },
-  { x: 1384, y: 274, size: 172 }, { x: 1468, y: 266, size: 166 },
+  { x: 1270, y: 400, size: 270 }, { x: 1420, y: 372, size: 280 }, { x: 1180, y: 340, size: 232 },
+  { x: 1350, y: 312, size: 240 }, { x: 1490, y: 292, size: 236 }, { x: 1150, y: 296, size: 204 },
+  { x: 1280, y: 272, size: 206 }, { x: 1430, y: 252, size: 204 },
 ]
 
-export default function BirthdayPage({ id }) {
+export default function BirthdayPage({ id, autoStart = false }) {
   const [birthday, setBirthday] = useState(undefined)
   const [summary, setSummary] = useState(null)
   const [stage, setStage] = useState('letter') // letter -> card -> scene -> blown
   const [hugging, setHugging] = useState(null) // index of the friend in the hug scene
   const [hugged, setHugged] = useState([]) // friends who already hugged
-  const [showTicket, setShowTicket] = useState(false)
+  const [showNotes, setShowNotes] = useState(false)
+  const [finale, setFinale] = useState(false) // special pages: the camera turns to the birthday figure
   const [playing, setPlaying] = useState(false)
+  const [auto, setAuto] = useState(autoStart) // autoplay: the page presses each step by itself
+  const portrait = usePortrait()
   const audioRef = useRef(null)
   const stageRef = useRef(null)
 
@@ -66,8 +75,28 @@ export default function BirthdayPage({ id }) {
     return () => a.removeEventListener('timeupdate', stop)
   }, [birthday])
 
+  // Autoplay: each render schedules the next step for the current state.
+  useEffect(() => {
+    if (!auto || !birthday || !summary) return
+    const later = (ms, fn) => { const t = setTimeout(fn, ms); return () => clearTimeout(t) }
+    if (stage === 'letter') return later(900, () => setStage('card'))
+    if (stage === 'card') return later(5200, () => setStage('scene'))
+    if (stage === 'scene') return later(1600, () => blowRef.current())
+    if (stage !== 'blown' || hugging !== null || finale) return
+    const next = summary.huggers.findIndex((_, i) => !hugged.includes(i))
+    if (next >= 0) return later(hugged.length ? 900 : 2600, () => hugRef.current(next))
+    if (birthday.finale) return later(2600, () => setFinale(true)) // the finale flexes by itself
+    if (summary.messages.length && !showNotes) return later(1500, () => { setShowNotes(true); setAuto(false) })
+    setAuto(false)
+  }, [auto, stage, hugging, hugged, finale, showNotes, birthday, summary])
+  const blowRef = useRef(null)
+  const hugRef = useRef(null)
+
   if (birthday === undefined || !summary) return <div className="center">กำลังโหลด…</div>
   if (birthday === null) return <div className="center">ไม่พบหน้านี้ หรือหน้านี้หมดอายุแล้ว</div>
+  if (birthday.pageStatus === 'before')
+    return <div className="center">หน้านี้จะเปิดให้อัตโนมัติในวันเกิด {fmtWhen(birthday.window.openAt)} แล้วเจอกันนะ</div>
+  if (birthday.pageStatus === 'closed') return <div className="center">หน้านี้หมดอายุแล้ว ขอบคุณที่มาร่วมฉลองกัน</div>
 
   const toggleMusic = () => {
     const a = audioRef.current
@@ -83,17 +112,16 @@ export default function BirthdayPage({ id }) {
   const blow = () => {
     if (stage !== 'scene') return
     setStage('blown')
-    const bursts = CONFETTI_BURSTS[summary.confettiLevel]
+    const bursts = CONFETTI_BURSTS[birthday.confettiLevel ?? summary.confettiLevel]
     for (let i = 0; i < bursts; i++) {
       setTimeout(
         () => confetti({ particleCount: 110, spread: 90, origin: { x: 0.15 + Math.random() * 0.7, y: 0.55 } }),
         300 + i * 350,
       )
     }
-    setTimeout(() => setShowTicket(true), TICKET_DELAY_MS)
   }
 
-  // Click the front of the queue: the hug plays out in the room, seen from the side.
+  // Click a friend with a heart: the hug plays out in the room, seen from the side.
   const hug = (i) => {
     if (hugging !== null) return
     setHugging(i)
@@ -103,30 +131,23 @@ export default function BirthdayPage({ id }) {
     }, HUG_SCENE_MS)
   }
 
-  // friends still waiting, in queue order
-  const queue = summary.huggers.map((_, i) => i).filter((i) => !hugged.includes(i) && hugging !== i)
-
-  const saveImage = async () => {
-    if (!stageRef.current) return
-    const node = stageRef.current
-    const url = await toPng(node, {
-      width: node.offsetWidth,
-      height: node.offsetHeight,
-      style: { transform: 'none', left: '0', top: '0' },
-      filter: (el) => !el.classList?.contains('no-capture'),
-    })
-    const link = document.createElement('a')
-    link.download = `hbd-${birthday.nickname}.png`
-    link.href = url
-    link.click()
+  blowRef.current = blow
+  hugRef.current = hug
+  const startAuto = () => {
+    setStage('letter'); setHugging(null); setHugged([]); setShowNotes(false); setFinale(false); setAuto(true)
   }
+  // phones: pan the stage to the friends on the right while hugs are going on
+  const hugsLeft = summary.huggers.length > hugged.length || hugging !== null
+  const focusX = portrait && stage === 'blown' && !finale && hugsLeft ? 1250 : 800
+
+  const waitingCount = summary.huggers.filter((_, i) => !hugged.includes(i) && hugging !== i).length
 
   return (
-    <div className="page">
+    <div className={auto ? 'page autoplaying' : 'page'}>
       <audio ref={audioRef} src="/music/hbd.mp3" preload="auto" />
 
-      <Stage stageRef={stageRef}>
-        <RoomBack />
+      <Stage stageRef={stageRef} focusX={focusX}>
+        <RoomBack theme={birthday.theme} />
 
         {/* Colleagues on the far side */}
         {CROWD.map((p, i) => (
@@ -135,12 +156,12 @@ export default function BirthdayPage({ id }) {
             className={(stage === 'blown' ? 'crowd cheer' : 'crowd') + (p.size < 180 ? ' far' : '')}
             style={{ left: p.x, top: p.y, animationDelay: `${i * 0.35}s` }}
           >
-            <Person seed={p.seed} size={p.size} arms={stage === 'blown' ? 'up' : p.arms} />
+            <Person seed={p.seed} size={p.size} hat={p.hat} arms={stage === 'blown' ? 'up' : p.arms} />
           </div>
         ))}
 
         {/* Round walnut table seen from BDG's seat */}
-        <TableTop />
+        <TableTop theme={birthday.theme} />
         <Ambient dim={hugging !== null} />
 
         {(stage === 'letter' || stage === 'card') && (
@@ -152,23 +173,25 @@ export default function BirthdayPage({ id }) {
           >
             <span className="flap" />
             <span className="seal">✦</span>
-            <span className="letter-to">ถึง {birthday.nickname}</span>
+            <span className="letter-to">{birthday.letterLabel ?? `ถึง ${birthday.nickname}`}</span>
           </button>
         )}
-        {stage === 'letter' && <div className="hint no-capture">คลิกที่จดหมายบนโต๊ะเพื่อเปิด</div>}
+        {stage === 'letter' && !auto && <div className="hint no-capture">คลิกที่จดหมายบนโต๊ะเพื่อเปิด</div>}
 
         {stage === 'card' && (
           <div className="greeting-card">
             <div className="card-sparkle">✦</div>
-            <div className="card-title">สุขสันต์วันเกิด</div>
+            <div className="card-title">{birthday.cardTitle || 'สุขสันต์วันเกิด'}</div>
             <div className="card-name">{birthday.nickname}</div>
-            <p>วันนี้ทุกคนมารวมตัวกันที่โต๊ะนี้เพื่อคุณ</p>
+            {/* the HR greeting chosen in /admin */}
+            <p className="card-message">{birthday.hrMessage}</p>
+            <div className="card-sign">{birthday.signedBy}</div>
             <button onClick={closeCard}>ไปเป่าเทียนกันเถอะ</button>
           </div>
         )}
 
         {(stage === 'scene' || stage === 'blown') && <Cake
-          layers={summary.layers}
+          layers={birthday.layers ?? summary.layers}
           color={birthday.favoriteColor}
           name={birthday.nickname}
           lit={stage !== 'blown'}
@@ -176,24 +199,29 @@ export default function BirthdayPage({ id }) {
           disabled={stage !== 'scene'}
         />}
 
-        {/* Friends who sent a hug, queuing beside the table (front of the queue is clickable) */}
-        {queue
-          .map((i, pos) => ({ i, pos, h: summary.huggers[i], spot: QUEUE_SPOTS[pos] }))
+        {/* Friends who sent a hug, beside the table. Back ones first so the front ones overlap them. */}
+        {summary.huggers
+          .map((h, i) => ({ h, i, spot: QUEUE_SPOTS[i] }))
           .reverse()
-          .map(({ i, pos, h, spot }) => (
-            <button
-              key={i}
-              className={stage === 'blown' && pos === 0 ? 'waiting ready' : 'waiting'}
-              style={{ left: spot.x, top: spot.y, animationDelay: `${pos * 0.3}s` }}
-              onClick={() => hug(i)}
-              disabled={stage !== 'blown' || hugging !== null || pos !== 0}
-              aria-label={`รับกอดจาก ${h.fromName || 'เพื่อนร่วมงาน'}`}
-            >
-              {stage === 'blown' && pos === 0 && <span className="waiting-heart">❤️</span>}
-              <Person seed={i + 7} size={spot.size} arms={pos === 0 ? 'open' : 'down'} />
-              {pos === 0 && hugging === null && <span className="waiting-name">{h.fromName || 'เพื่อนร่วมงาน'}</span>}
-            </button>
-          ))}
+          .map(({ h, i, spot }) => {
+            if (hugging === i) return null // this friend is in the hug right now
+            const done = hugged.includes(i)
+            const ready = stage === 'blown' && !done
+            return (
+              <button
+                key={i}
+                className={ready ? 'waiting ready' : 'waiting'}
+                style={{ left: spot.x, top: spot.y, animationDelay: `${i * 0.3}s` }}
+                onClick={() => hug(i)}
+                disabled={!ready || hugging !== null}
+                aria-label={`รับกอดจาก ${h.fromName || 'เพื่อนร่วมงาน'}`}
+              >
+                {!done && <span className="waiting-hug"><HugIcon size={52} /></span>}
+                <Person seed={i + 7} size={spot.size} arms={ready ? 'open' : 'down'} />
+                <span className="waiting-name">{h.fromName || 'เพื่อนร่วมงาน'}</span>
+              </button>
+            )
+          })}
 
         {/* The hug happens right here in the room, seen from the side */}
         {hugging !== null && (
@@ -209,34 +237,58 @@ export default function BirthdayPage({ id }) {
               ))}
             </div>
             <div className="heart-toast">
-              <span className="toast-heart">💖</span>
-              {summary.huggers[hugging].fromName || 'เพื่อนร่วมงาน'} ส่งหัวใจให้คุณ
+              <span className="toast-hug"><HugIcon size={56} /></span>
+              <span className="toast-text">
+                {summary.huggers[hugging].fromName || 'เพื่อนร่วมงาน'} ส่งกอดให้คุณ
+                {summary.huggers[hugging].message && <small>“{summary.huggers[hugging].message}”</small>}
+              </span>
             </div>
           </>
         )}
 
-        {stage === 'blown' && hugging === null && !showTicket && queue.length > 0 && (
-          <div className="hint no-capture">คลิกที่เพื่อนคนแรกในคิวข้างโต๊ะเพื่อรับกอด</div>
+        {stage === 'blown' && hugging === null && waitingCount > 0 && (
+          <div className="hint no-capture">คลิกที่เพื่อนที่มีไอคอนกอดบนหัวเพื่อรับกอด</div>
         )}
-        {stage === 'blown' && summary.extraHuggers > 0 && hugging === null && showTicket && (
+        {stage === 'blown' && summary.extraHuggers > 0 && hugging === null && waitingCount === 0 && (
           <div className="hint">อีก {summary.extraHuggers} คนส่งกอดมาให้</div>
         )}
         {stage === 'scene' && <div className="hint no-capture">คลิกที่เค้กเพื่อเป่าเทียน</div>}
 
-        {showTicket && (
-          <div className="ticket">
-            <div className="ticket-title">Happy Birthday, {birthday.nickname}</div>
-            <p>{birthday.hrMessage}</p>
-            <div className="ticket-sign">{birthday.signedBy}</div>
-            <div className="ticket-actions no-capture">
-              <button onClick={saveImage}>บันทึกเป็นรูป</button>
-              <button className="ghost" onClick={() => setShowTicket(false)}>ดูฉากต่อ</button>
+        {stage === 'blown' && hugging === null && summary.messages.length > 0 && (
+          <button className="notes-open no-capture" onClick={() => setShowNotes(true)}>
+            💌 คำอวยพร ({summary.messages.length})
+          </button>
+        )}
+
+        {/* Messages friends wrote on the wish page, as little notes */}
+        {showNotes && (
+          <div className="notes no-capture" role="dialog" aria-label="คำอวยพรจากเพื่อน">
+            <div className="notes-head">
+              <span>คำอวยพรจากเพื่อนๆ</span>
+              <button onClick={() => setShowNotes(false)}>ปิด</button>
             </div>
-            <small className="no-capture">หน้านี้เปิดดูได้ 7 วัน อย่าลืมบันทึกรูปเก็บไว้นะ</small>
+            <div className="notes-grid">
+              {summary.messages.map((m, k) => (
+                <div key={k} className="note" style={{ transform: `rotate(${((k * 5) % 7) - 3}deg)` }}>
+                  <p>{m.message}</p>
+                  <div className="note-from">
+                    {{ cake: '🎂', congrats: '🎉', hug: '🫂' }[m.type]} {m.fromName || 'ไม่ระบุชื่อ'}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
+        {birthday.finale === 'fitwhey' && stage === 'blown' && hugging === null && !finale && (
+          <button className="finale-open no-capture" onClick={() => setFinale(true)}>🎥 หันกล้องไปหา {birthday.nickname}</button>
+        )}
+        {finale && <FitwheyFinale theme={birthday.theme} auto={auto} onBack={() => { setFinale(false); setAuto(false) }} onDone={() => setAuto(false)} />}
+
+        {!finale && !auto && <button className="auto-btn no-capture" onClick={startAuto}>▶ เล่นอัตโนมัติ</button>}
       </Stage>
 
+      {/* autoplay shows no buttons; a tap anywhere stops it and brings them back */}
+      {auto && <div className="auto-catch" onClick={() => setAuto(false)} aria-label="แตะเพื่อหยุดเล่นอัตโนมัติ" />}
       <button className="music" onClick={toggleMusic} aria-label={playing ? 'ปิดเสียง' : 'เปิดเพลง'}>
         {playing ? '🔊 ปิดเสียง' : '🔈 เปิดเพลง'}
       </button>

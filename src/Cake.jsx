@@ -9,7 +9,7 @@ export default function Cake({ layers, color, name, lit, onBlow, disabled }) {
   return (
     <button className="cake" onClick={onBlow} disabled={disabled} aria-label="เป่าเทียน">
       <div className="candle-wrap">
-        <div className="candle-flag" style={{ background: color }}>{name}</div>
+        <div className="candle-flag" style={{ borderColor: color }}>{name}</div>
         <div className={lit ? 'flame' : 'flame out'} />
         {!lit && <div className="smoke" />}
         <div className="candle" style={{ background: `repeating-linear-gradient(135deg, ${color} 0 10px, #ffffff 10px 16px)` }} />

@@ -80,3 +80,24 @@ export default function HugPair({ hat = '#c8643b', size = 420 }) {
     </svg>
   )
 }
+
+// Small "hug" badge: two round figures hugging inside a soft pink bubble.
+// Drawn in SVG so it looks the same on every device (no emoji needed).
+export function HugIcon({ size = 54 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 60 60" className="hug-icon" aria-hidden="true">
+      <circle cx="30" cy="30" r="28" fill="#ffe1e8" stroke="#ffffff" strokeWidth="3" />
+      <circle cx="30" cy="31" r="28" fill="none" stroke="#f3a6b9" strokeWidth="1.5" opacity=".6" />
+      {/* left figure */}
+      <circle cx="22" cy="22" r="8" fill="#ffffff" stroke="#e98aa2" strokeWidth="1.5" />
+      <path d="M12 47 Q12 32 22 31 Q28 31 31 36 L31 47 Z" fill="#ffffff" stroke="#e98aa2" strokeWidth="1.5" />
+      {/* right figure */}
+      <circle cx="38" cy="22" r="8" fill="#fff6f8" stroke="#e98aa2" strokeWidth="1.5" />
+      <path d="M48 47 Q48 32 38 31 Q32 31 29 36 L29 47 Z" fill="#fff6f8" stroke="#e98aa2" strokeWidth="1.5" />
+      {/* arms wrapping round each other */}
+      <path d="M17 37 Q30 44 42 36" stroke="#e98aa2" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <path d="M43 37 Q30 42 18 36" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" fill="none" />
+      <path d="M30 13 C27 9 22 12 25 16 L30 20 L35 16 C38 12 33 9 30 13 Z" fill="#f06b8b" />
+    </svg>
+  )
+}
