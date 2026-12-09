@@ -1,7 +1,9 @@
-// Warm, cozy room seen from BDG's seat: late-afternoon light through a wooden
-// window, a sheer floral curtain, pinned postcards, a trailing plant, a string
-// of warm globe lights, a wooden floor with a round rug, and a round walnut
-// table with mushroom lamps, flowers, coffee and a notebook. CSS/SVG only.
+import { GymBack, GymTableItems } from './Gym.jsx'
+
+// Warm, cozy party room seen from BDG's seat: sunny wooden window, sheer
+// floral curtain, pinned postcards, warm globe lights, pastel balloons and a
+// HAPPY BIRTHDAY banner, and a round honey-wood table with gifts, flowers,
+// coffee and confetti. CSS/SVG only.
 
 const POSTCARDS = [
   { x: 80, y: 110, w: 150, h: 108, r: -3, art: 'snow' },
@@ -57,7 +59,53 @@ function Plant() {
   )
 }
 
-export function RoomBack() {
+
+const BALLOONS = [
+  // [x, y, color] — two clusters, left and right
+  [70, 150, '#f6b8c8'], [150, 90, '#c9b6e8'], [230, 160, '#fbd78b'], [120, 230, '#a9d8e8'], [200, 260, '#f6c1a4'],
+  [1370, 170, '#a9d8e8'], [1450, 100, '#f6b8c8'], [1530, 170, '#fbd78b'], [1410, 250, '#c9b6e8'], [1500, 270, '#f6b8c8'],
+]
+
+function Balloons() {
+  return (
+    <svg className="balloons" width="1600" height="420" viewBox="0 0 1600 420">
+      {BALLOONS.map(([x, y], i) => (
+        <path key={`s${i}`} d={`M${x} ${y + 58} Q${x + (i % 2 ? 14 : -14)} ${y + 140} ${i < 5 ? 160 : 1450} 420`}
+          stroke="#ffffffaa" strokeWidth="1.5" fill="none" />
+      ))}
+      {BALLOONS.map(([x, y, c], i) => (
+        <g key={i} className="balloon" style={{ animationDelay: `${(i % 4) * 0.8}s` }}>
+          <ellipse cx={x} cy={y} rx="46" ry="54" fill={c} />
+          <ellipse cx={x - 15} cy={y - 20} rx="11" ry="16" fill="#ffffff" opacity=".55" transform={`rotate(-20 ${x - 15} ${y - 20})`} />
+          <path d={`M${x - 6} ${y + 56} L${x + 6} ${y + 56} L${x} ${y + 48} Z`} fill={c} />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+// deep enough to read on the cream pennants
+const BANNER_COLORS = ['#d24a72', '#d46a1f', '#b58300', '#2f8a4c', '#2479ad', '#7650c0']
+
+function Banner() {
+  const words = ['HAPPY', 'BIRTHDAY']
+  let k = 0
+  return (
+    <div className="banner">
+      {words.map((w) => (
+        <span key={w} className="banner-word">
+          {w.split('').map((ch, i) => (
+            <b key={i} style={{ color: BANNER_COLORS[k++ % BANNER_COLORS.length], transform: `rotate(${((k * 7) % 9) - 4}deg)` }}>{ch}</b>
+          ))}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+// theme 'gym': the Fitwhey gym version (Gym.jsx)
+export function RoomBack({ theme }) {
+  if (theme === 'gym') return <GymBack Banner={Banner} />
   return (
     <>
       <div className="wall" />
@@ -84,6 +132,8 @@ export function RoomBack() {
       <div className="curtain"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
       <Plant />
       <GlobeLights />
+      <Balloons />
+      <Banner />
     </>
   )
 }
@@ -127,29 +177,28 @@ function Cup() {
   )
 }
 
-function Notebook() {
+function Gift({ box, ribbon, w = 120, h = 96 }) {
   return (
-    <svg className="obj" width="250" height="110" viewBox="0 0 250 110">
-      <path d="M14 70 L118 52 L236 70 L128 98 Z" fill="#00000026" transform="translate(3 6)" />
-      <path d="M14 66 L118 48 L124 92 L24 104 Z" fill="#fbf6ec" />
-      <path d="M118 48 L236 64 L228 102 L124 92 Z" fill="#f6efe2" />
-      {[0, 1, 2, 3, 4].map((i) => (
-        <path key={i} d={`M${138 + i * 2} ${62 + i * 6} L${218 - i} ${72 + i * 5}`} stroke="#d8cbb6" strokeWidth="1.5" />
-      ))}
-      <path d="M40 70 L104 60 M44 80 L100 72" stroke="#cbbca5" strokeWidth="1.5" />
-      <path d="M150 52 L232 40" stroke="#e2b25a" strokeWidth="5" strokeLinecap="round" />
-      <path d="M228 40.5 L238 39" stroke="#3a2a1d" strokeWidth="5" strokeLinecap="round" />
+    <svg className="obj" width={w + 20} height={h + 46} viewBox={`0 0 ${w + 20} ${h + 46}`}>
+      <ellipse cx={(w + 20) / 2 + 4} cy={h + 38} rx={w / 2 + 10} ry="9" fill="#00000022" />
+      <rect x="10" y="34" width={w} height={h} rx="6" fill={box} />
+      <rect x="10" y="34" width={w} height={h} rx="6" fill="url(#giftShade)" />
+      <rect x="4" y="24" width={w + 12} height="22" rx="5" fill={box} />
+      <rect x="4" y="24" width={w + 12} height="22" rx="5" fill="#ffffff33" />
+      <rect x={w / 2} y="24" width="20" height={h + 10} fill={ribbon} />
+      <path d={`M${w / 2 + 10} 26 C${w / 2 - 30} -6 ${w / 2 - 34} 30 ${w / 2 + 10} 26 C${w / 2 + 54} 30 ${w / 2 + 50} -6 ${w / 2 + 10} 26 Z`}
+        fill={ribbon} stroke="#00000014" />
+      <circle cx={w / 2 + 10} cy="26" r="7" fill={ribbon} />
+      <defs>
+        <linearGradient id="giftShade" x1="0" x2="1"><stop offset="0" stopColor="#ffffff22" /><stop offset="1" stopColor="#00000018" /></linearGradient>
+      </defs>
     </svg>
   )
 }
 
-function Glasses() {
+function TentCard() {
   return (
-    <svg className="obj" width="120" height="40" viewBox="0 0 120 40">
-      <ellipse cx="34" cy="22" rx="24" ry="12" fill="#ffffff22" stroke="#b9925a" strokeWidth="2.5" />
-      <ellipse cx="86" cy="22" rx="24" ry="12" fill="#ffffff22" stroke="#b9925a" strokeWidth="2.5" />
-      <path d="M58 20 Q60 16 62 20" stroke="#b9925a" strokeWidth="2.5" fill="none" />
-    </svg>
+    <div className="tent-card"><span>Happy</span><span>Birthday</span><i>♡</i></div>
   )
 }
 
@@ -159,22 +208,32 @@ function CandleJar() {
   )
 }
 
-export function TableTop() {
+export function TableTop({ theme }) {
+  if (theme === 'gym') {
+    return (
+      <>
+        <div className="table-legs"><i /><i /></div>
+        <div className="table" />
+        <div className="table-confetti" />
+        <GymTableItems />
+        <div className="on-table" style={{ left: 1080, top: 560 }}><CandleJar /></div>
+        <div className="on-table" style={{ left: 420, top: 740 }}><TentCard /></div>
+      </>
+    )
+  }
   return (
     <>
       <div className="table-legs"><i /><i /></div>
       <div className="table" />
-      <div className="lamp orange" style={{ left: 330, top: 470 }}>
-        <span className="lamp-glow" /><span className="lamp-dome" /><span className="lamp-stem" /><span className="lamp-base" />
-      </div>
-      <div className="lamp cream" style={{ left: 1110, top: 470 }}>
-        <span className="lamp-glow" /><span className="lamp-dome" /><span className="lamp-stem" /><span className="lamp-base" />
-      </div>
-      <div className="on-table" style={{ left: 500, top: 410 }}><Poppies /></div>
-      <div className="on-table" style={{ left: 1030, top: 690 }}><Cup /></div>
-      <div className="on-table" style={{ left: 330, top: 700 }}><Notebook /></div>
-      <div className="on-table" style={{ left: 960, top: 640 }}><Glasses /></div>
-      <div className="on-table" style={{ left: 1000, top: 560 }}><CandleJar /></div>
+      <div className="table-confetti" />
+      <div className="on-table" style={{ left: 300, top: 560 }}><Gift box="#f7c6d3" ribbon="#e86f93" w={130} h={100} /></div>
+      <div className="on-table" style={{ left: 250, top: 660 }}><Gift box="#bfe0f0" ribbon="#f4a5bd" w={110} h={84} /></div>
+      <div className="on-table" style={{ left: 480, top: 420 }}><Poppies /></div>
+      <div className="on-table" style={{ left: 1150, top: 560 }}><Gift box="#fbe2a0" ribbon="#f28fa8" w={120} h={90} /></div>
+      <div className="on-table" style={{ left: 1210, top: 670 }}><Gift box="#f7c6d3" ribbon="#8fc7e0" w={100} h={78} /></div>
+      <div className="on-table" style={{ left: 1000, top: 700 }}><Cup /></div>
+      <div className="on-table" style={{ left: 1040, top: 590 }}><CandleJar /></div>
+      <div className="on-table" style={{ left: 420, top: 740 }}><TentCard /></div>
     </>
   )
 }

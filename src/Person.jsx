@@ -4,7 +4,7 @@ import { useId } from 'react'
 // gradients so it stays crisp at any size and needs no image files.
 // arms: 'down' | 'up' (cheering) | 'open' (ready to hug) | 'hug' (wrapping round someone)
 //       | 'embrace' (seen from behind, hugging) | 'none' (arms drawn elsewhere)
-// hat: optional party-hat color, used to mark the birthday person
+// hat: optional party-hat color (BDG wears one in their favorite color)
 
 function Limb({ d, w, fill }) {
   return (
