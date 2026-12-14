@@ -5,7 +5,8 @@ import Person from './Person.jsx'
 import Cake from './Cake.jsx'
 import HugPair, { HugIcon } from './HugPair.jsx'
 import FitwheyFinale from './FitwheyFinale.jsx'
-import GroupPhoto from './GroupPhoto.jsx'
+import GroupPhoto, { wishList } from './GroupPhoto.jsx'
+import WishBoard from './WishBoard.jsx'
 import { RoomBack, TableTop, Ambient } from './Room.jsx'
 import { getBirthday, getReactions, summarize } from './data.js'
 
@@ -59,7 +60,8 @@ export default function BirthdayPage({ id, autoStart = false, kiosk = false }) {
   const [stage, setStage] = useState('letter') // letter -> card -> scene -> blown
   const [hugging, setHugging] = useState(null) // index of the friend in the hug scene
   const [hugged, setHugged] = useState([]) // friends who already hugged
-  const [showNotes, setShowNotes] = useState(false)
+  const [showNotes, setShowNotes] = useState(false) // the board of wishes
+  const [showPhoto, setShowPhoto] = useState(false) // the photo booth
   const [finale, setFinale] = useState(false) // special pages: the camera turns to the birthday figure
   const [playing, setPlaying] = useState(false)
   const [auto, setAuto] = useState(autoStart) // autoplay: the page presses each step by itself
@@ -139,7 +141,7 @@ export default function BirthdayPage({ id, autoStart = false, kiosk = false }) {
   blowRef.current = blow
   hugRef.current = hug
   const startAuto = () => {
-    setStage('letter'); setHugging(null); setHugged([]); setShowNotes(false); setFinale(false); setAuto(true)
+    setStage('letter'); setHugging(null); setHugged([]); setShowNotes(false); setShowPhoto(false); setFinale(false); setAuto(true)
   }
   // phones: pan the stage to the friends on the right while hugs are going on
   // (the queue), and centre the hugging pair (x 1190 + 380/2) while a hug plays
@@ -267,11 +269,13 @@ export default function BirthdayPage({ id, autoStart = false, kiosk = false }) {
         )}
         {stage === 'scene' && <div className="hint no-capture">คลิกเค้กเพื่อเป่าเทียน</div>}
 
-        {/* the photo booth is open as soon as the letter is read: no need to wait for the hugs */}
+        {/* reading the wishes and the photo booth are two buttons, both open as
+            soon as the letter is read: no need to wait for the hugs */}
         {(stage === 'scene' || stage === 'blown') && (
-          <button className="notes-open no-capture" onClick={() => setShowNotes(true)}>
-            📷 ถ่ายรูปกับเพื่อนๆ{summary.messages.length > 0 && ` · 💌 ${summary.messages.length}`}
-          </button>
+          <div className="corner-btns no-capture">
+            <button className="notes-open" onClick={() => setShowNotes(true)}>💌 อ่านคำอวยพร ({wishList(birthday, summary.messages).length})</button>
+            <button className="notes-open photo-open" onClick={() => setShowPhoto(true)}>📷 ถ่ายรูป</button>
+          </div>
         )}
 
         {birthday.finale === 'fitwhey' && stage === 'blown' && hugging === null && !finale && (
@@ -282,8 +286,10 @@ export default function BirthdayPage({ id, autoStart = false, kiosk = false }) {
         {!finale && !auto && <button className="auto-btn no-capture" onClick={startAuto}>▶ เล่นอัตโนมัติ</button>}
       </Stage>
 
-      {/* The friends' wishes: the camera turns to BDG for a group photo with the cards around */}
-      {showNotes && <GroupPhoto birthday={birthday} messages={summary.messages} onBack={() => setShowNotes(false)} />}
+      {/* every wish as a polaroid on sheets that can be saved */}
+      {showNotes && <WishBoard birthday={birthday} messages={summary.messages} onBack={() => setShowNotes(false)} />}
+      {/* the photo booth: the camera turns to BDG in the crown with the friends */}
+      {showPhoto && <GroupPhoto birthday={birthday} messages={summary.messages} onBack={() => setShowPhoto(false)} />}
 
       {/* autoplay shows no buttons; a tap anywhere stops it and brings them back */}
       {(auto || kiosk) && <div className="auto-catch" onClick={() => !kiosk && setAuto(false)} aria-label="แตะเพื่อหยุดเล่นอัตโนมัติ" />}

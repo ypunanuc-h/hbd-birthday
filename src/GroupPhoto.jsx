@@ -77,13 +77,50 @@ function Crown({ width }) {
   )
 }
 
-const today = () => { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}` }
+export const today = () => { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}` }
+
+// every wish, HR's letter first
+export function wishList(birthday, messages) {
+  return [
+    { icon: '💌', from: birthday.signedBy || 'ทีม HR', text: birthday.hrMessage },
+    ...messages.map((m) => ({ icon: { cake: '🎂', congrats: '🎉', hug: '🫂' }[m.type] || '💬', from: m.fromName || 'ไม่ระบุชื่อ', text: m.message })),
+  ].filter((w) => w.text)
+}
+
+// The group shot itself (1080 x 1080): room, banner, the friends, BDG in the
+// crown, and the table with the cake in front. Used by the photo booth and as
+// the first picture on each sheet of wishes.
+export function PhotoScene({ birthday, messages }) {
+  // seat the crown on the head: a little narrower than the head, band resting
+  // just below the top of the head (head = circle (100, 62) r 40 in a 200-wide figure)
+  const k = BDG.size / 200
+  const headX = BDG.left + 100 * k
+  const headTop = BDG.top + (62 - 40) * k
+  const crownW = 66 * k
+  const crownLeft = headX - crownW / 2
+  const crownTop = headTop + 17 * k - (100 * crownW) / 170
+  return (
+    <>
+      <div className="gp-room"><RoomBack theme={birthday.theme} /></div>
+      <Banner />
+      <div className="gp-crowd">
+        {CROWD.map(([x, y, sz, seed, arms, hat], i) => (
+          <div key={i} style={{ left: x, top: y }}><Person seed={seed} size={sz} arms={arms} hat={hat === null ? null : HATS[hat]} /></div>
+        ))}
+      </div>
+      <div className="gp-bdg" style={{ left: BDG.left, top: BDG.top }}><Person seed={1} size={BDG.size} arms="up" /></div>
+      <div className="gp-crown-wrap" style={{ left: crownLeft, top: crownTop }}><Crown width={crownW} /></div>
+      {/* the table with the cake and presents, in front of BDG */}
+      <div className="gp-table">
+        <TableTop theme={birthday.theme} />
+        <Cake layers={messages.length ? 3 : 2} color={birthday.favoriteColor} name={birthday.nickname} lit onBlow={() => {}} disabled />
+      </div>
+    </>
+  )
+}
 
 export default function GroupPhoto({ birthday, messages, onBack }) {
-  const wishes = [
-    { icon: '💌', from: birthday.signedBy || 'ทีม HR', text: birthday.hrMessage },
-    ...messages.map((m) => ({ icon: { cake: '🎂', congrats: '🎉', hug: '🫂' }[m.type], from: m.fromName || 'ไม่ระบุชื่อ', text: m.message })),
-  ].filter((w) => w.text)
+  const wishes = wishList(birthday, messages)
   const [showWishes, setShowWishes] = useState(true)
   const [frame, setFrame] = useState('classic')
   const [shot, setShot] = useState(null)
@@ -134,14 +171,6 @@ export default function GroupPhoto({ birthday, messages, onBack }) {
     setBusy(false)
   }
 
-  // seat the crown on the head: a little narrower than the head, band resting
-  // just below the top of the head (head = circle (100, 62) r 40 in a 200-wide figure)
-  const k = BDG.size / 200
-  const headX = BDG.left + 100 * k
-  const headTop = BDG.top + (62 - 40) * k
-  const crownW = 66 * k
-  const crownLeft = headX - crownW / 2
-  const crownTop = headTop + 17 * k - (100 * crownW) / 170
   const loopS = Math.max(14, wishes.length * 7) // seconds for the line of wishes to go round once
   const stickers = STICKERS[frame]
 
@@ -156,22 +185,7 @@ export default function GroupPhoto({ birthday, messages, onBack }) {
             <div ref={polaRef} className={`gp-pola frame-${frame}`}>
               {stickers && stickers.map((s, i) => <span key={i} className={`gp-sticker s${i}`}>{s}</span>)}
               <div className="gp-photo">
-                <div className={turned ? 'gp-cam settled' : 'gp-cam'}>
-                  <div className="gp-room"><RoomBack theme={birthday.theme} /></div>
-                  <Banner />
-                  <div className="gp-crowd">
-                    {CROWD.map(([x, y, sz, seed, arms, hat], i) => (
-                      <div key={i} style={{ left: x, top: y }}><Person seed={seed} size={sz} arms={arms} hat={hat === null ? null : HATS[hat]} /></div>
-                    ))}
-                  </div>
-                  <div className="gp-bdg" style={{ left: BDG.left, top: BDG.top }}><Person seed={1} size={BDG.size} arms="up" /></div>
-                  <div className="gp-crown-wrap" style={{ left: crownLeft, top: crownTop }}><Crown width={crownW} /></div>
-                  {/* the table with the cake and presents, in front of BDG */}
-                  <div className="gp-table">
-                    <TableTop theme={birthday.theme} />
-                    <Cake layers={Math.max(2, Math.min(4, messages.length ? 3 : 2))} color={birthday.favoriteColor} name={birthday.nickname} lit onBlow={() => {}} disabled />
-                  </div>
-                </div>
+                <div className={turned ? 'gp-cam settled' : 'gp-cam'}><PhotoScene birthday={birthday} messages={messages} /></div>
                 {showWishes && wishes.length > 0 && (
                   <div className="gp-ticker">
                     <div ref={trackRef} className="gp-track" style={{ animationDuration: `${loopS}s` }}>

@@ -515,7 +515,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gym-dbrack { position: absolute; left: 1340px; top: 430px; }
 
 /* autoplay: no buttons or hints on screen (BirthdayPage.jsx) */
-.autoplaying :is(.auto-btn, .gp-bar, .gp-frames, .finale-open, .notes-open, .greeting-card button, .music, .fw-back-btn, .fw-btn, .hint, .notes-head button) { display: none !important; }
+.autoplaying :is(.auto-btn, .corner-btns, .wb-hint, .gp-bar, .gp-frames, .finale-open, .notes-open, .greeting-card button, .music, .fw-back-btn, .fw-btn, .hint, .notes-head button) { display: none !important; }
 .auto-catch { position: absolute; inset: 0; z-index: 60; cursor: pointer; }
 
 /* The friends' wishes as a group photo in a polaroid (GroupPhoto.jsx) */
@@ -526,10 +526,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gp-scale { width: 1180px; height: 1420px; transform-origin: 0 0; }
 .gp-img { display: block; }
 .gp-pola { position: relative; width: 1180px; height: 1420px; padding: 50px 50px 0; background: #fffdf8; font-family: 'Noto Sans Thai', sans-serif; overflow: hidden; }
-.gp-pola.frame-hearts { background: radial-gradient(circle at 20px 20px, #ff9fbd 0 7px, transparent 8px) 0 0 / 64px 64px, #ffd3e0; }
-.gp-pola.frame-pastel { background: repeating-linear-gradient(45deg, #fde2ea 0 26px, #e3f1fb 26px 52px, #fff3cf 52px 78px, #e2f4e3 78px 104px); }
-.gp-pola.frame-gold { background: linear-gradient(135deg, #f9e7a6, #d9a940 30%, #fbeab4 52%, #c8962e 78%, #f3d27a); }
-.gp-pola.frame-kraft { background: radial-gradient(#00000014 1px, transparent 1.6px) 0 0 / 9px 9px, #d8b88a; }
+.gp-pola.frame-hearts, .wb-cell.frame-hearts { background: radial-gradient(circle at 20px 20px, #ff9fbd 0 7px, transparent 8px) 0 0 / 64px 64px, #ffd3e0; }
+.gp-pola.frame-pastel, .wb-cell.frame-pastel { background: repeating-linear-gradient(45deg, #fde2ea 0 26px, #e3f1fb 26px 52px, #fff3cf 52px 78px, #e2f4e3 78px 104px); }
+.gp-pola.frame-gold, .wb-cell.frame-gold { background: linear-gradient(135deg, #f9e7a6, #d9a940 30%, #fbeab4 52%, #c8962e 78%, #f3d27a); }
+.gp-pola.frame-kraft, .wb-cell.frame-kraft { background: radial-gradient(#00000014 1px, transparent 1.6px) 0 0 / 9px 9px, #d8b88a; }
 .gp-photo { position: relative; width: 1080px; height: 1080px; overflow: hidden; background: #e8dac4; box-shadow: inset 0 0 0 2px #00000014; }
 /* the camera swings round from the cake to BDG */
 .gp-cam { position: absolute; inset: 0; transform-origin: 540px 600px; animation: gpTurn 1s cubic-bezier(.5,0,.2,1) both; }
@@ -580,3 +580,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .gp-frames i { width: 20px; height: 20px; }
   .gp-bar button { font-size: 15px; padding: 9px 16px; }
 }
+
+/* the two buttons in the corner: read the wishes / take a photo */
+.corner-btns { position: absolute; left: calc(var(--vis-l, 0px) + 24px); bottom: 24px; z-index: 5; display: flex; gap: 10px; }
+.corner-btns .notes-open { position: static; }
+.corner-btns .photo-open { background: #f07f9c; color: #fff; }
+
+/* the wishes as polaroids pinned to sheets (WishBoard.jsx) */
+.wb-modal { cursor: pointer; }
+.wb-modal .gp-frames, .wb-modal .gp-bar { cursor: default; }
+.wb-holder { position: relative; filter: drop-shadow(0 24px 40px rgba(0,0,0,.4)); }
+.wb-scale { position: relative; transform-origin: 0 0; }
+.wb-sheet { position: absolute; left: 0; top: 0; padding: 0 70px; transition: opacity .3s;
+  background: radial-gradient(#f3c9d455 3px, transparent 3.5px) 0 0 / 46px 46px, radial-gradient(#bfe3f255 3px, transparent 3.5px) 23px 23px / 46px 46px, #fff8ee;
+  font-family: 'Noto Sans Thai', sans-serif; color: #3b2417; }
+.wb-head { height: 170px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
+.wb-title { font: 700 56px 'Fredoka', 'Noto Sans Thai', sans-serif; }
+.wb-sub { font: 600 24px 'Fredoka', 'Noto Sans Thai', sans-serif; opacity: .6; letter-spacing: 2px; }
+.wb-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 44px; }
+.wb-cell { width: 420px; height: 500px; padding: 20px 20px 0; background: #fffdf8; box-shadow: 0 10px 24px rgba(70,40,15,.18), 0 1px 3px rgba(70,40,15,.12); }
+.wb-square { width: 380px; height: 380px; overflow: hidden; position: relative; box-shadow: inset 0 0 0 1px #0000000f; }
+.wb-scene { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; transform: scale(calc(380 / 1080)); transform-origin: 0 0; }
+.wb-text { display: flex; align-items: center; justify-content: center; padding: 26px; }
+.wb-text p { margin: 0; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+.wb-cap { height: 100px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 24px; padding: 0 8px; text-align: center; }
+.wb-cap b { color: #b0502d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame-gold .wb-cap b { color: #5a3d0c; } .frame-kraft .wb-cap b { color: #4a2e15; }
+.wb-icon { font-size: 26px; }
+.wb-count { color: #fff6ec; font-weight: 700; }
+.wb-hint { color: #fff6ecaa; font-size: 13px; }
+@media (orientation: portrait) {
+  .corner-btns { left: calc(var(--vis-l, 0px) + 14px); right: calc(var(--vis-r, 0px) + 14px); gap: 8px; }
+  .corner-btns .notes-open { padding: 10px 16px; font-size: 15px; }
+}
+.wb-cell { cursor: zoom-in; }
+.wb-zoom { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; background: rgba(30,15,6,.75); cursor: zoom-out; animation: gpFade .2s ease both; }
+.wb-zoom > div { position: absolute; left: 50%; top: 50%; width: 420px; height: 500px; }
+.wb-zoom .wb-cell { cursor: zoom-out; }
