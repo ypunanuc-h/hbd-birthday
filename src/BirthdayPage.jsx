@@ -42,13 +42,17 @@ const CROWD = [
 // Friends who sent a hug stand close together on the right side of the table.
 // Each has a hug icon over their head until BDG hugs them; after the hug they
 // stay in the room, just without the icon. Spot 0 is the nearest.
+// every spot stays inside the 1600-wide stage (x + size <= 1600), so nobody is
+// cut off on a narrow phone screen
 const QUEUE_SPOTS = [
-  { x: 1270, y: 400, size: 270 }, { x: 1420, y: 372, size: 280 }, { x: 1180, y: 340, size: 232 },
-  { x: 1350, y: 312, size: 240 }, { x: 1490, y: 292, size: 236 }, { x: 1150, y: 296, size: 204 },
-  { x: 1280, y: 272, size: 206 }, { x: 1430, y: 252, size: 204 },
+  { x: 1170, y: 400, size: 270 }, { x: 1310, y: 372, size: 280 }, { x: 1080, y: 340, size: 232 },
+  { x: 1240, y: 312, size: 240 }, { x: 1360, y: 292, size: 236 }, { x: 1050, y: 296, size: 204 },
+  { x: 1180, y: 272, size: 206 }, { x: 1330, y: 252, size: 204 },
 ]
 
-export default function BirthdayPage({ id, autoStart = false }) {
+// kiosk: the autoplay-only links show no buttons at all, even after it ends,
+// and taps do nothing.
+export default function BirthdayPage({ id, autoStart = false, kiosk = false }) {
   const [birthday, setBirthday] = useState(undefined)
   const [summary, setSummary] = useState(null)
   const [stage, setStage] = useState('letter') // letter -> card -> scene -> blown
@@ -137,13 +141,19 @@ export default function BirthdayPage({ id, autoStart = false }) {
     setStage('letter'); setHugging(null); setHugged([]); setShowNotes(false); setFinale(false); setAuto(true)
   }
   // phones: pan the stage to the friends on the right while hugs are going on
-  const hugsLeft = summary.huggers.length > hugged.length || hugging !== null
-  const focusX = portrait && stage === 'blown' && !finale && hugsLeft ? 1250 : 800
+  // (the queue), and centre the hugging pair (x 1190 + 380/2) while a hug plays
+  const hugsLeft = summary.huggers.length > hugged.length
+  // the middle of the friends still waiting (only the ones shown in the queue)
+  const waitingIdx = summary.huggers.map((_, i) => i).filter((i) => i < QUEUE_SPOTS.length && !hugged.includes(i))
+  const queueX = waitingIdx.length
+    ? waitingIdx.reduce((a, i) => a + QUEUE_SPOTS[i].x + QUEUE_SPOTS[i].size / 2, 0) / waitingIdx.length
+    : 800
+  const focusX = !portrait || stage !== 'blown' || finale ? 800 : hugging !== null ? 1380 : hugsLeft ? queueX : 800
 
   const waitingCount = summary.huggers.filter((_, i) => !hugged.includes(i) && hugging !== i).length
 
   return (
-    <div className={auto ? 'page autoplaying' : 'page'}>
+    <div className={auto || kiosk ? 'page autoplaying' : 'page'}>
       <audio ref={audioRef} src="/music/hbd.mp3" preload="auto" />
 
       <Stage stageRef={stageRef} focusX={focusX}>
@@ -160,46 +170,8 @@ export default function BirthdayPage({ id, autoStart = false }) {
           </div>
         ))}
 
-        {/* Round walnut table seen from BDG's seat */}
-        <TableTop theme={birthday.theme} />
-        <Ambient dim={hugging !== null} />
-
-        {(stage === 'letter' || stage === 'card') && (
-          <button
-            className={stage === 'card' ? 'table-letter opened' : 'table-letter'}
-            onClick={openLetter}
-            disabled={stage !== 'letter'}
-            aria-label="เปิดจดหมาย"
-          >
-            <span className="flap" />
-            <span className="seal">✦</span>
-            <span className="letter-to">{birthday.letterLabel ?? `ถึง ${birthday.nickname}`}</span>
-          </button>
-        )}
-        {stage === 'letter' && !auto && <div className="hint no-capture">คลิกที่จดหมายบนโต๊ะเพื่อเปิด</div>}
-
-        {stage === 'card' && (
-          <div className="greeting-card">
-            <div className="card-sparkle">✦</div>
-            <div className="card-title">{birthday.cardTitle || 'สุขสันต์วันเกิด'}</div>
-            <div className="card-name">{birthday.nickname}</div>
-            {/* the HR greeting chosen in /admin */}
-            <p className="card-message">{birthday.hrMessage}</p>
-            <div className="card-sign">{birthday.signedBy}</div>
-            <button onClick={closeCard}>ไปเป่าเทียนกันเถอะ</button>
-          </div>
-        )}
-
-        {(stage === 'scene' || stage === 'blown') && <Cake
-          layers={birthday.layers ?? summary.layers}
-          color={birthday.favoriteColor}
-          name={birthday.nickname}
-          lit={stage !== 'blown'}
-          onBlow={blow}
-          disabled={stage !== 'scene'}
-        />}
-
-        {/* Friends who sent a hug, beside the table. Back ones first so the front ones overlap them. */}
+        {/* Friends who sent a hug, standing at the far side of the table (it hides their legs).
+            Back ones first so the front ones overlap them. */}
         {summary.huggers
           .map((h, i) => ({ h, i, spot: QUEUE_SPOTS[i] }))
           .reverse()
@@ -222,6 +194,46 @@ export default function BirthdayPage({ id, autoStart = false }) {
               </button>
             )
           })}
+
+        {/* Round walnut table seen from BDG's seat: only its far half shows, the near
+            edge runs off the bottom of the screen (no legs) */}
+        <TableTop theme={birthday.theme} />
+        <Ambient dim={hugging !== null} />
+
+        {(stage === 'letter' || stage === 'card') && (
+          <button
+            className={stage === 'card' ? 'table-letter opened' : 'table-letter'}
+            onClick={openLetter}
+            disabled={stage !== 'letter'}
+            aria-label="เปิดจดหมาย"
+          >
+            <span className="flap" />
+            <span className="seal">✦</span>
+            <span className="letter-to">{birthday.letterLabel ?? `ถึง ${birthday.nickname}`}</span>
+          </button>
+        )}
+        {stage === 'letter' && !auto && <div className="hint no-capture">คลิกจดหมายเพื่อเปิด</div>}
+
+        {stage === 'card' && (
+          <div className="greeting-card">
+            <div className="card-sparkle">✦</div>
+            <div className="card-title">{birthday.cardTitle || 'สุขสันต์วันเกิด'}</div>
+            <div className="card-name">{birthday.nickname}</div>
+            {/* the HR greeting chosen in /admin */}
+            <p className="card-message">{birthday.hrMessage}</p>
+            <div className="card-sign">{birthday.signedBy}</div>
+            <button onClick={closeCard}>ไปเป่าเทียนกันเถอะ</button>
+          </div>
+        )}
+
+        {(stage === 'scene' || stage === 'blown') && <Cake
+          layers={birthday.layers ?? summary.layers}
+          color={birthday.favoriteColor}
+          name={birthday.nickname}
+          lit={stage !== 'blown'}
+          onBlow={blow}
+          disabled={stage !== 'scene'}
+        />}
 
         {/* The hug happens right here in the room, seen from the side */}
         {hugging !== null && (
@@ -247,12 +259,12 @@ export default function BirthdayPage({ id, autoStart = false }) {
         )}
 
         {stage === 'blown' && hugging === null && waitingCount > 0 && (
-          <div className="hint no-capture">คลิกที่เพื่อนที่มีไอคอนกอดบนหัวเพื่อรับกอด</div>
+          <div className="hint no-capture">คลิกเพื่อนเพื่อรับกอด</div>
         )}
         {stage === 'blown' && summary.extraHuggers > 0 && hugging === null && waitingCount === 0 && (
           <div className="hint">อีก {summary.extraHuggers} คนส่งกอดมาให้</div>
         )}
-        {stage === 'scene' && <div className="hint no-capture">คลิกที่เค้กเพื่อเป่าเทียน</div>}
+        {stage === 'scene' && <div className="hint no-capture">คลิกเค้กเพื่อเป่าเทียน</div>}
 
         {stage === 'blown' && hugging === null && summary.messages.length > 0 && (
           <button className="notes-open no-capture" onClick={() => setShowNotes(true)}>
@@ -262,10 +274,11 @@ export default function BirthdayPage({ id, autoStart = false }) {
 
         {/* Messages friends wrote on the wish page, as little notes */}
         {showNotes && (
-          <div className="notes no-capture" role="dialog" aria-label="คำอวยพรจากเพื่อน">
+          // a click or tap anywhere closes it (no close button)
+          <div className="notes no-capture" role="dialog" aria-label="คำอวยพรจากเพื่อน" onClick={() => setShowNotes(false)}>
             <div className="notes-head">
               <span>คำอวยพรจากเพื่อนๆ</span>
-              <button onClick={() => setShowNotes(false)}>ปิด</button>
+              <small>{portrait ? 'แตะ' : 'คลิก'}ที่ใดก็ได้เพื่อปิด</small>
             </div>
             <div className="notes-grid">
               {summary.messages.map((m, k) => (
@@ -288,7 +301,7 @@ export default function BirthdayPage({ id, autoStart = false }) {
       </Stage>
 
       {/* autoplay shows no buttons; a tap anywhere stops it and brings them back */}
-      {auto && <div className="auto-catch" onClick={() => setAuto(false)} aria-label="แตะเพื่อหยุดเล่นอัตโนมัติ" />}
+      {(auto || kiosk) && <div className="auto-catch" onClick={() => !kiosk && setAuto(false)} aria-label="แตะเพื่อหยุดเล่นอัตโนมัติ" />}
       <button className="music" onClick={toggleMusic} aria-label={playing ? 'ปิดเสียง' : 'เปิดเพลง'}>
         {playing ? '🔊 ปิดเสียง' : '🔈 เปิดเพลง'}
       </button>

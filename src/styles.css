@@ -6,7 +6,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .center { display: grid; place-items: center; height: 100%; text-align: center; padding: 24px; }
 
 /* ---------- stage ---------- */
-.viewport { position: absolute; inset: 0; overflow: hidden; background: #e8dac4; }
+.viewport { position: absolute; inset: 0; overflow: hidden; background: #e8dac4; touch-action: pan-y; }
+.stage.dragging { transition: none; } /* follow the finger while dragging */
 .stage { position: absolute; left: 50%; top: 50%; transform-origin: center; overflow: hidden; transition: transform .9s cubic-bezier(.4,0,.2,1); }
 /* buttons and hints stay inside the visible part of the stage (see Stage.jsx) */
 .auto-btn { position: absolute; top: 24px; left: calc(var(--vis-l, 0px) + 24px); z-index: 9; border: none; border-radius: 999px; padding: 10px 22px;
@@ -79,21 +80,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .person-svg { display: block; overflow: visible; filter: drop-shadow(0 10px 18px rgba(90, 55, 25, .22)); }
 
 /* round walnut table, seen as an ellipse from BDG's seat */
-.table { position: absolute; left: 280px; top: 530px; width: 1040px; height: 300px; border-radius: 50%;
+/* only the far half of the round table shows: it runs off the bottom of the stage (no legs) */
+.table { position: absolute; left: 90px; top: 545px; width: 1420px; height: 720px; border-radius: 50%;
   background:
     radial-gradient(ellipse 60% 40% at 50% 16%, #fff1d455, transparent 70%),
     repeating-radial-gradient(ellipse at 46% 52%, #ffffff00 0 20px, #7a46180d 20px 23px),
     radial-gradient(ellipse at 50% 35%, #e6b884, #cf955c 55%, #b07842);
   box-shadow: 0 20px 0 #94602f, 0 46px 60px rgba(90,50,15,.35); }
-.table-confetti { position: absolute; left: 300px; top: 545px; width: 1000px; height: 270px; border-radius: 50%; pointer-events: none; opacity: .85;
+.table-confetti { position: absolute; left: 130px; top: 562px; width: 1340px; height: 680px; border-radius: 50%; pointer-events: none; opacity: .85;
   background:
     radial-gradient(circle, #f28fa8 0 4px, transparent 5px) 0 0 / 96px 64px,
     radial-gradient(circle, #7cc3e6 0 4px, transparent 5px) 40px 26px / 118px 72px,
     radial-gradient(circle, #f2cc5c 0 4px, transparent 5px) 70px 12px / 132px 58px,
     radial-gradient(ellipse 7px 3px, #b49ae0 0 100%, transparent) 20px 40px / 150px 86px; }
-.table-legs i { position: absolute; top: 790px; width: 26px; height: 160px; background: linear-gradient(90deg, #a8703f, #7f522a); border-radius: 6px; }
-.table-legs i:first-child { left: 560px; transform: rotate(14deg); }
-.table-legs i:last-child { left: 1010px; transform: rotate(-14deg); }
 .on-table { position: absolute; }
 .obj, .poppies { display: block; filter: drop-shadow(0 8px 10px rgba(50,25,10,.25)); }
 
@@ -184,8 +183,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes toast { 0%, 10% { opacity: 0; transform: translate(-50%, -30px) scale(.8); } 22%, 85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -10px); } }
 
-.hint { position: absolute; bottom: 24px; left: var(--vis-c, 50%); max-width: calc(var(--vis-w, 1600px) - 32px); text-align: center; transform: translateX(-50%); font-size: 22px; z-index: 5;
-  background: rgba(255,249,240,.94); color: #4a2e1f; padding: 10px 24px; border-radius: 999px; box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+/* a short, quiet hint: small and see-through so it doesn't compete with the scene */
+.hint { position: absolute; bottom: 28px; left: var(--vis-c, 50%); max-width: calc(var(--vis-w, 1600px) - 32px); text-align: center; transform: translateX(-50%); font-size: 17px; z-index: 5;
+  background: rgba(255,249,240,.55); color: #4a2e1f; padding: 6px 18px; border-radius: 999px; opacity: .8; white-space: nowrap; }
 
 
 /* letter on the table, opening into a card */
@@ -305,8 +305,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes sceneIn { from { opacity: 0; } }
 .notes-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #fff6ec;
   font: 700 40px/1.2 'Noto Serif Thai', serif; }
-.notes-head button { border: none; border-radius: 999px; padding: 10px 26px; font-size: 22px; background: #fff6ec; color: #3b2417; }
-.notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 28px; overflow-y: auto; padding: 10px; }
+.notes { cursor: pointer; }
+.notes-head small { font-size: 18px; font-weight: 400; opacity: .85; white-space: nowrap; }
+/* scrolls by touch, wheel or drag, without a scrollbar */
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 28px; overflow-y: auto; padding: 10px; scrollbar-width: none; }
+.notes-grid::-webkit-scrollbar { display: none; }
 .note { background: #fff8e8; color: #3b2417; border-radius: 6px; padding: 22px 22px 16px; min-height: 180px; display: flex; flex-direction: column;
   justify-content: space-between; box-shadow: 0 14px 26px rgba(40,20,8,.35); font-size: 22px; line-height: 1.5; }
 .note:nth-child(3n+2) { background: #fde8ee; } .note:nth-child(3n) { background: #e9f3fb; }
@@ -472,9 +475,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* portrait phones: the stage shows a narrow slice (see Stage.jsx) */
 @media (orientation: portrait) {
-  .notes-open { bottom: 96px; }
-  .notes { padding-top: 100px; }
+  /* no hints on a phone: the screen is narrow and they ran into the wishes button */
+  .hint { display: none; }
+  .notes-open { bottom: 24px; }
+  .notes { padding-top: 100px; background: rgba(50,24,10,.82); }
+  .notes-head { flex-direction: column; align-items: flex-start; gap: 2px; }
   .notes-head span { font-size: 30px; white-space: nowrap; }
+  /* the banner fits the visible width, one word per row */
+  .banner { left: var(--vis-l, 0px); right: var(--vis-r, 0px); flex-direction: column; align-items: center; gap: 8px; transform-origin: 50% 0;
+    transform: scale(min(1, calc((var(--vis-wn, 1600) - 28) / 442))); }
+  .banner::before { display: none; }
 }
 
 /* Fitwhey gym room (Gym.jsx) */

@@ -212,7 +212,6 @@ export function TableTop({ theme }) {
   if (theme === 'gym') {
     return (
       <>
-        <div className="table-legs"><i /><i /></div>
         <div className="table" />
         <div className="table-confetti" />
         <GymTableItems />
@@ -223,7 +222,6 @@ export function TableTop({ theme }) {
   }
   return (
     <>
-      <div className="table-legs"><i /><i /></div>
       <div className="table" />
       <div className="table-confetti" />
       <div className="on-table" style={{ left: 300, top: 560 }}><Gift box="#f7c6d3" ribbon="#e86f93" w={130} h={100} /></div>

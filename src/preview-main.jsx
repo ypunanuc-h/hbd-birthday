@@ -59,7 +59,7 @@ function App() {
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const pageEl = page === 'admin' ? <AdminPage key={n} /> : page === 'wish' ? <WishPage key={n} id="demo" /> : <BirthdayPage key={n} id={page === 'fitwhey' ? 'fitwhey' : 'demo'} autoStart={r.auto} />
+  const pageEl = page === 'admin' ? <AdminPage key={n} /> : page === 'wish' ? <WishPage key={n} id="demo" /> : <BirthdayPage key={n} id={page === 'fitwhey' ? 'fitwhey' : 'demo'} autoStart={r.auto} kiosk={r.auto} />
   if (EMBED) return pageEl
   const frameHash = `${TABS.find((t) => t[0] === page)[1]}${r.auto ? '-auto' : ''}`
   return (
