@@ -87,7 +87,7 @@ function Balloons() {
 // deep enough to read on the cream pennants
 const BANNER_COLORS = ['#d24a72', '#d46a1f', '#b58300', '#2f8a4c', '#2479ad', '#7650c0']
 
-function Banner() {
+export function Banner() {
   const words = ['HAPPY', 'BIRTHDAY']
   let k = 0
   return (

@@ -5,6 +5,7 @@ import Person from './Person.jsx'
 import Cake from './Cake.jsx'
 import HugPair, { HugIcon } from './HugPair.jsx'
 import FitwheyFinale from './FitwheyFinale.jsx'
+import GroupPhoto from './GroupPhoto.jsx'
 import { RoomBack, TableTop, Ambient } from './Room.jsx'
 import { getBirthday, getReactions, summarize } from './data.js'
 
@@ -266,32 +267,13 @@ export default function BirthdayPage({ id, autoStart = false, kiosk = false }) {
         )}
         {stage === 'scene' && <div className="hint no-capture">คลิกเค้กเพื่อเป่าเทียน</div>}
 
-        {stage === 'blown' && hugging === null && summary.messages.length > 0 && (
+        {/* the photo booth is open as soon as the letter is read: no need to wait for the hugs */}
+        {(stage === 'scene' || stage === 'blown') && (
           <button className="notes-open no-capture" onClick={() => setShowNotes(true)}>
-            💌 คำอวยพร ({summary.messages.length})
+            📷 ถ่ายรูปกับเพื่อนๆ{summary.messages.length > 0 && ` · 💌 ${summary.messages.length}`}
           </button>
         )}
 
-        {/* Messages friends wrote on the wish page, as little notes */}
-        {showNotes && (
-          // a click or tap anywhere closes it (no close button)
-          <div className="notes no-capture" role="dialog" aria-label="คำอวยพรจากเพื่อน" onClick={() => setShowNotes(false)}>
-            <div className="notes-head">
-              <span>คำอวยพรจากเพื่อนๆ</span>
-              <small>{portrait ? 'แตะ' : 'คลิก'}ที่ใดก็ได้เพื่อปิด</small>
-            </div>
-            <div className="notes-grid">
-              {summary.messages.map((m, k) => (
-                <div key={k} className="note" style={{ transform: `rotate(${((k * 5) % 7) - 3}deg)` }}>
-                  <p>{m.message}</p>
-                  <div className="note-from">
-                    {{ cake: '🎂', congrats: '🎉', hug: '🫂' }[m.type]} {m.fromName || 'ไม่ระบุชื่อ'}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
         {birthday.finale === 'fitwhey' && stage === 'blown' && hugging === null && !finale && (
           <button className="finale-open no-capture" onClick={() => setFinale(true)}>🎥 หันกล้องไปหา {birthday.nickname}</button>
         )}
@@ -299,6 +281,9 @@ export default function BirthdayPage({ id, autoStart = false, kiosk = false }) {
 
         {!finale && !auto && <button className="auto-btn no-capture" onClick={startAuto}>▶ เล่นอัตโนมัติ</button>}
       </Stage>
+
+      {/* The friends' wishes: the camera turns to BDG for a group photo with the cards around */}
+      {showNotes && <GroupPhoto birthday={birthday} messages={summary.messages} onBack={() => setShowNotes(false)} />}
 
       {/* autoplay shows no buttons; a tap anywhere stops it and brings them back */}
       {(auto || kiosk) && <div className="auto-catch" onClick={() => !kiosk && setAuto(false)} aria-label="แตะเพื่อหยุดเล่นอัตโนมัติ" />}

@@ -53,17 +53,19 @@ const SPECIAL = {
 
 // Greeting templates shown on the card BDG opens first. {ชื่อ} (or {name}) is
 // replaced with the nickname. category decides which random pool they join.
+// The first letter BDG opens comes from the HR team only, so every staff
+// template is signed by HR (friends write their own wishes on the wish page).
 const SEED_TEMPLATES = [
   { id: 't1', name: 'อบอุ่น', category: 'general', signedBy: 'ทีม HR',
     message: 'สุขสันต์วันเกิดนะ {ชื่อ} ขอบคุณที่เป็นส่วนหนึ่งของทีม ขอให้ปีนี้เต็มไปด้วยเรื่องดีๆ และมีเวลาให้ตัวเองมากขึ้น' },
   { id: 't2', name: 'สั้นกระชับ', category: 'general', signedBy: 'ทีม HR',
     message: 'Happy Birthday {ชื่อ}! ขอให้มีความสุขมากๆ สุขภาพแข็งแรง และสนุกกับงานทุกวัน' },
-  { id: 't3', name: 'สนุกสนาน', category: 'general', signedBy: 'เพื่อนๆ ทุกคน',
+  { id: 't3', name: 'สนุกสนาน', category: 'general', signedBy: 'ทีม HR',
     message: 'เค้กมาแล้ว เทียนก็พร้อมแล้ว! สุขสันต์วันเกิด {ชื่อ} ปีนี้ขอให้ปังทุกเรื่อง ทั้งงานและเรื่องส่วนตัว' },
-  { id: 't4', name: 'ทางการ (ผู้จัดการ)', category: 'formal', signedBy: 'ทีมงานทุกคน',
-    message: 'เนื่องในโอกาสวันคล้ายวันเกิดของคุณ{ชื่อ} ทีมงานขออวยพรให้มีสุขภาพแข็งแรง และประสบความสำเร็จในทุกสิ่งที่มุ่งหวัง ขอบคุณสำหรับการดูแลทีมเสมอมา' },
+  { id: 't4', name: 'ทางการ (ผู้จัดการ)', category: 'formal', signedBy: 'ทีม HR',
+    message: 'เนื่องในโอกาสวันคล้ายวันเกิดของคุณ{ชื่อ} ทีม HR ขออวยพรให้มีสุขภาพแข็งแรง และประสบความสำเร็จในทุกสิ่งที่มุ่งหวัง ขอบคุณสำหรับการดูแลทีมเสมอมา' },
   { id: 't5', name: 'ทางการ (ผู้บริหาร)', category: 'formal', signedBy: 'ฝ่ายทรัพยากรบุคคล',
-    message: 'ในนามของพนักงานทุกคน ขอแสดงความยินดีเนื่องในวันคล้ายวันเกิดของคุณ{ชื่อ} ขอให้มีพลานามัยสมบูรณ์ และนำพาองค์กรสู่ความสำเร็จต่อไป' },
+    message: 'ในนามของฝ่ายทรัพยากรบุคคล ขอแสดงความยินดีเนื่องในวันคล้ายวันเกิดของคุณ{ชื่อ} ขอให้มีพลานามัยสมบูรณ์ และนำพาองค์กรสู่ความสำเร็จต่อไป' },
   // Brand to customers: used by the Fitwhey anniversary page (/b/fitwhey).
   { id: 't6', name: 'Fitwhey ขอบคุณลูกค้า (วันครบรอบ)', category: 'brand', signedBy: 'ด้วยรักและขอบคุณ จาก Fitwhey',
     message: 'ขอบคุณลูกค้าทุกคนที่อยู่เคียงข้างและสนับสนุน {ชื่อ} มาตลอด ทุกการเลือกของคุณคือแรงที่ทำให้เราเติบโตมาถึงวันนี้ ปีต่อจากนี้ {ชื่อ} จะก้าวต่อไปอย่างแข็งแรงกว่าเดิม เพื่อดูแลสุขภาพของทุกคนให้ดียิ่งขึ้น' },
@@ -91,7 +93,7 @@ const SEED_SETTINGS = {
 // v2: names became placeholders (A, B, C …) and reactions gained a message,
 // so older test data saved in the browser is ignored.
 const key = (id) => `hbd-reactions-v2-${id}`
-const TEMPLATES_KEY = 'hbd-templates-v3' // v3: added t6 (Fitwhey to customers)
+const TEMPLATES_KEY = 'hbd-templates-v4' // v4: the first letter is from the HR team only (t3-t5 re-signed)
 const PEOPLE_KEY = 'hbd-people-v2' // v2: birthdays carry the birth year, more sample people
 const RULES_KEY = 'hbd-template-rules'
 const SETTINGS_KEY = 'hbd-settings'
